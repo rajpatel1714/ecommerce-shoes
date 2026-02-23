@@ -1,0 +1,52 @@
+*** Begin Patch
+*** Update File: resources/views/checkout.blade.php
+@@
+-                        <div class="cart-detail cart-summary">
+-    <div class="checkout-summary-header">
+-        <div class="checkout-summary-title">Order Summary</div>
+-        <div class="checkout-summary-meta">{{ count($cart) }} items</div>
+-    </div>
+-    <ul class="checkout-summary-list">
+-    @foreach($cart as $id => $details)
+-            <li>
+-                <span class="checkout-summary-item">{{ $details['quantity'] }} x {{ $details['name'] }}</span>
+-                <span class="checkout-summary-amount">₹{{ number_format($details['price'] * $details['quantity'], 2) }}</span>
+-            </li>
+-        @endforeach
+-        <li>
+-            <span class="checkout-summary-item">Shipping</span>
+-            <span class="checkout-summary-amount">₹0.00</span>
+-        </li>
+-    </ul>
+-    
+-    <div class="checkout-summary-divider"></div>
+-    <div class="checkout-summary-total">
+-        <span>Order Total</span>
+-        <span>₹{{ number_format($total, 2) }}</span>
+-    </div>
+-</div>
++                        <div class="cart-detail cart-summary">
++                            <div class="checkout-summary-header">
++                                <div class="checkout-summary-title">Order Summary</div>
++                                <div class="checkout-summary-meta">{{ count($cart) }} items</div>
++                            </div>
++                            <ul class="checkout-summary-list">
++                                @foreach($cart as $id => $details)
++                                    <li>
++                                        <span class="checkout-summary-item">{{ $details['quantity'] }} x {{ $details['name'] }}</span>
++                                        <span class="checkout-summary-amount">₹{{ number_format($details['price'] * $details['quantity'], 2) }}</span>
++                                    </li>
++                                @endforeach
++                                <li>
++                                    <span class="checkout-summary-item">Shipping</span>
++                                    <span class="checkout-summary-amount">₹0.00</span>
++                                </li>
++                            </ul>
++
++                            <div class="checkout-summary-divider"></div>
++                            <div class="checkout-summary-total">
++                                <span>Order Total</span>
++                                <span>₹{{ number_format($total, 2) }}</span>
++                            </div>
++                        </div>
+*** End Patch

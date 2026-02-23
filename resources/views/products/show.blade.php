@@ -1,0 +1,299 @@
+@php
+    $displayImages = collect();
+    if ($product->images->count() > 0) {
+        $displayImages = $product->images->pluck('image_path');
+    } elseif ($product->image) {
+        $displayImages = collect([$product->image]);
+    } else {
+        $displayImages = collect(['images/item-1.jpg']);
+    }
+    $totalImages = $displayImages->count();
+    $hasVariants = $product->variants->count() > 0;
+@endphp
+
+@extends('layouts.app')
+
+@section('content')
+<div class="breadcrumbs">
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <p class="bread"><span><a href="{{ route('home') }}">Home</a></span> / <span><a href="{{ route('products.index') }}">Products</a></span> / <span>Product Details</span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="colorlib-product">
+    <div class="container">
+        <div class="row row-pb-lg product-detail-wrap">
+            <div class="col-sm-8">
+                <div class="{{ $totalImages > 1 ? 'owl-carousel product-carousel' : 'single-product-image' }}">
+                @foreach($displayImages as $imagePath)
+                    <div class="item">
+                        <div class="product-entry border">
+                            <a href="#" class="prod-img">
+                                <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $product->name }}">
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+                </div>
+
+            </div>
+            <div class="col-sm-4">
+                <div class="product-desc">
+                    <h3>{{ $product->name }}</h3>
+                    @php
+                        $discount = (float) ($product->discount_percent ?? 0);
+                        $discounted = $product->discounted_price ?? $product->base_price;
+                    @endphp
+                    <div class="price-row">
+                        <div class="price-group">
+                            <span class="price-new">₹{{ number_format($discounted, 2) }}</span>
+                            @if($discount > 0)
+                                <span class="price-old">₹{{ number_format($product->base_price, 2) }}</span>
+                            @endif
+                        </div>
+                        @if($discount > 0)
+                            <span class="price-badge">{{ rtrim(rtrim(number_format($discount, 2), '0'), '.') }}% OFF</span>
+                        @endif
+                    </div>
+                    <div class="rating-row">
+                        <span class="rate">
+                            <i class="icon-star-full"></i>
+                            <i class="icon-star-full"></i>
+                            <i class="icon-star-full"></i>
+                            <i class="icon-star-full"></i>
+                            <i class="icon-star-half"></i>
+                            (74 Rating)
+                        </span>
+                    </div>
+                    <p>{{ $product->description }}</p>
+                    <form action="{{ route('cart.add') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <div class="size-wrap">
+                            <div class="block-26 mb-2">
+                                <h4>Size</h4>
+                                <ul id="size-list">
+                                    @php
+                                        $sizes = $product->variants->pluck('size')->unique();
+                                    @endphp
+                                    @foreach($sizes as $size)
+                                        <li><a href="javascript:void(0)" class="size-option" data-size="{{ $size }}">{{ $size }}</a></li>
+                                    @endforeach
+                                </ul>
+                                <input type="hidden" name="size" id="selected-size" required>
+                                <small id="size-error" class="text-danger d-none">Please select a size.</small>
+                            </div>
+                            <div class="block-26 mb-4">
+                                <h4>Color</h4>
+                                <ul id="color-list">
+                                    @php
+                                        $colors = $product->variants->pluck('color')->unique();
+                                    @endphp
+                                    @foreach($colors as $color)
+                                        <li><a href="javascript:void(0)" class="color-option" data-color="{{ $color }}">{{ $color }}</a></li>
+                                    @endforeach
+                                </ul>
+                                <input type="hidden" name="color" id="selected-color" required>
+                                <small id="color-error" class="text-danger d-none">Please select a color.</small>
+                            </div>
+                            @if(!$hasVariants)
+                                <p class="text-muted mb-3">No size/color options available for this product.</p>
+                            @endif
+                        </div>
+                        <div class="block-26 mb-4">
+                            <h4>Quantity</h4>
+                        </div>
+                        <div class="input-group mb-4">
+                            <span class="input-group-btn">
+                                <button type="button" class="quantity-left-minus btn" data-type="minus" data-field="">
+                                    <i class="icon-minus2"></i>
+                                </button>
+                            </span>
+                            <input type="text" id="quantity" name="quantity" class="form-control input-number" value="1" min="1" max="10">
+                            <span class="input-group-btn ml-1">
+                                <button type="button" class="quantity-right-plus btn" data-type="plus" data-field="">
+                                    <i class="icon-plus2"></i>
+                                </button>
+                            </span>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12 text-center">
+                                <p class="addtocart">
+                                    <button type="submit" class="btn btn-primary btn-addtocart" {{ $hasVariants ? '' : 'disabled' }} aria-disabled="{{ $hasVariants ? 'false' : 'true' }}">
+                                        <i class="icon-shopping-cart"></i> Add to Cart
+                                    </button>
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="row">
+                    <div class="col-md-12 pills">
+                        <div class="bd-example bd-example-tabs">
+                            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link active" id="pills-description-tab" data-toggle="pill" href="#pills-description" role="tab" aria-controls="pills-description" aria-expanded="true">Description</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="pills-manufacturer-tab" data-toggle="pill" href="#pills-manufacturer" role="tab" aria-controls="pills-manufacturer" aria-expanded="true">Manufacturer</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" id="pills-review-tab" data-toggle="pill" href="#pills-review" role="tab" aria-controls="pills-review" aria-expanded="true">Review</a>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content" id="pills-tabContent">
+                                <div class="tab-pane border fade show active" id="pills-description" role="tabpanel" aria-labelledby="pills-description-tab">
+                                    <p>{{ $product->description }}</p>
+                                </div>
+
+                                <div class="tab-pane border fade" id="pills-manufacturer" role="tabpanel" aria-labelledby="pills-manufacturer-tab">
+                                    <p>Brand: {{ $product->brand->name }}</p>
+                                    <p>Category: {{ $product->category->name }}</p>
+                                </div>
+
+                                <div class="tab-pane border fade" id="pills-review" role="tabpanel" aria-labelledby="pills-review-tab">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h3 class="head">0 Reviews</h3>
+                                            <p>Be the first to review this product!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function(){
+        var quantitiy=0;
+        $('.quantity-right-plus').click(function(e){
+            e.preventDefault();
+            var quantity = parseInt($('#quantity').val());
+            if (quantity < 10) {
+                $('#quantity').val(quantity + 1);
+            }
+        });
+
+        $('.quantity-left-minus').click(function(e){
+            e.preventDefault();
+            var quantity = parseInt($('#quantity').val());
+            if(quantity>1){
+                $('#quantity').val(quantity - 1);
+            }
+        });
+
+        $('.size-option').click(function(){
+            $('.size-option').parent().removeClass('active');
+            $(this).parent().addClass('active');
+            $('#selected-size').val($(this).data('size'));
+        });
+
+        $('.color-option').click(function(){
+            $('.color-option').parent().removeClass('active');
+            $(this).parent().addClass('active');
+            $('#selected-color').val($(this).data('color'));
+            $('#color-error').addClass('d-none');
+        });
+
+        $('form[action="{{ route('cart.add') }}"]').on('submit', function(e){
+            const sizeMissing = !$('#selected-size').val();
+            const colorMissing = !$('#selected-color').val();
+            if (sizeMissing || colorMissing) {
+                e.preventDefault();
+                if (sizeMissing) {
+                    $('#size-error').removeClass('d-none');
+                } else {
+                    $('#size-error').addClass('d-none');
+                }
+                if (colorMissing) {
+                    $('#color-error').removeClass('d-none');
+                } else {
+                    $('#color-error').addClass('d-none');
+                }
+            }
+        });
+    });
+</script>
+<style>
+    .single-product-image img {
+        width: 100%;
+        height: auto;
+    }
+    .btn-addtocart:disabled,
+    .btn-addtocart[aria-disabled="true"] {
+        opacity: 1;
+        cursor: not-allowed;
+        filter: none;
+    }
+    .block-26 ul li.active a {
+        background: #111827;
+        color: #ffffff;
+        border: 1px solid #111827;
+    }
+    .block-26 ul li a:hover {
+        background: #111827;
+        color: #fff;
+        border: 1px solid #111827;
+    }
+    .product-desc .block-26 {
+        margin-bottom: 14px;
+    }
+    .product-desc .input-group {
+        margin-bottom: 18px;
+    }
+    .price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 6px;
+    }
+    .price-group {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 10px;
+    }
+    .price-new {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 1.2rem;
+    }
+    .price-old {
+        color: #b6c0d0;
+        text-decoration: line-through;
+        font-size: 0.78rem;
+        font-weight: 500;
+    }
+    .price-badge {
+        background: #111827;
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 0.68rem;
+        padding: 4px 12px;
+        border-radius: 999px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .rating-row .rate {
+        color: #475569;
+        font-size: 0.9rem;
+    }
+</style>
+@endpush
