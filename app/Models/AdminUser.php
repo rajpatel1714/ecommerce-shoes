@@ -36,4 +36,9 @@ class AdminUser extends Authenticatable
     {
         $this->notify(new AdminResetPassword($token));
     }
+
+    public function conversations()
+    {
+        return $this->hasMany(\App\Models\Conversation::class, 'admin_user_id');
+    }
 }

@@ -13,7 +13,7 @@ class Order extends Model
     {
         static::creating(function ($order) {
             if (empty($order->order_status)) {
-                $order->order_status = 'approved';
+                $order->order_status = 'order_placed';
             }
         });
     }

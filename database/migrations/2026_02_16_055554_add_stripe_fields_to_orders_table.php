@@ -12,10 +12,18 @@ return new class extends Migration
     public function up()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->string('stripe_session_id')->nullable()->after('payment_method');
-            $table->string('stripe_payment_intent_id')->nullable()->after('stripe_session_id');
-            $table->longText('cart_items')->nullable()->after('zip');
-            $table->longText('stripe_response')->nullable()->after('cart_items');
+            if (!Schema::hasColumn('orders', 'stripe_session_id')) {
+                $table->string('stripe_session_id')->nullable()->index()->after('payment_method');
+            }
+            if (!Schema::hasColumn('orders', 'stripe_payment_intent_id')) {
+                $table->string('stripe_payment_intent_id')->nullable()->index()->after('stripe_session_id');
+            }
+            if (!Schema::hasColumn('orders', 'cart_items')) {
+                $table->json('cart_items')->nullable()->after('zip');
+            }
+            if (!Schema::hasColumn('orders', 'stripe_response')) {
+                $table->json('stripe_response')->nullable()->after('cart_items');
+            }
         });
     }
 
@@ -25,12 +33,22 @@ return new class extends Migration
     public function down()
     {
         Schema::table('orders', function (Blueprint $table) {
-            $table->dropColumn([
+            $dropColumns = [];
+
+            foreach ([
                 'stripe_session_id',
                 'stripe_payment_intent_id',
                 'cart_items',
                 'stripe_response'
-            ]);
+            ] as $column) {
+                if (Schema::hasColumn('orders', $column)) {
+                    $dropColumns[] = $column;
+                }
+            }
+
+            if (!empty($dropColumns)) {
+                $table->dropColumn($dropColumns);
+            }
         });
     }
 };

@@ -67,10 +67,16 @@
 
         Route::get('/orders', [OrderController::class, 'index'])
             ->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])
+            ->name('orders.show');
+        Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])
+            ->name('orders.cancel');
         Route::get('/checkout', [CheckoutController::class, 'index'])
             ->name('checkout');
         Route::post('/checkout', [CheckoutController::class, 'store'])
             ->name('checkout.store');
+        Route::get('/chat', [\App\Http\Controllers\User\ChatController::class, 'index'])->name('chat.index');
+        Route::post('/chat/{conversation}/message', [\App\Http\Controllers\User\ChatController::class, 'send'])->name('chat.send');
 
         Route::get('/order-success', function () {
             if (auth()->check()) {

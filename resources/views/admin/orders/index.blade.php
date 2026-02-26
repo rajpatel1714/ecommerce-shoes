@@ -34,6 +34,7 @@
                             <tr class="text-secondary">
                                 <th>#Order ID</th>
                                 <th>Customer</th>
+                                <th>Email</th>
                                 <th>Total</th>
                                 <th>Status</th>
                                 <th>Date</th>
@@ -45,6 +46,7 @@
                                 <tr>
                                     <td>#ORD-{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</td>
                                     <td>{{ $order->full_name ?? 'N/A' }}</td>
+                                    <td>{{ $order->payer_email ?? $order->user?->email ?? 'N/A' }}</td>
                                     <td>{{ strtoupper($order->currency) }} {{ number_format($order->amount, 2) }}</td>
 
                                     <td>
@@ -53,17 +55,12 @@
                                             @method('PUT')
 
                                             <select name="order_status"
-                                                    class="form-control"
-                                                    onchange="toggleNotes(this)">
-                                                <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
-                                                <option value="approved" {{ $order->order_status == 'approved' ? 'selected' : '' }}>Approved</option>
-                                                <option value="rejected" {{ $order->order_status == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                                    class="form-control">
+                                                <option value="order_placed" {{ $order->order_status == 'order_placed' ? 'selected' : '' }}>Order Placed</option>
+                                                <option value="dispatched" {{ $order->order_status == 'dispatched' ? 'selected' : '' }}>Dispatched</option>
+                                                <option value="out_for_delivery" {{ $order->order_status == 'out_for_delivery' ? 'selected' : '' }}>Out for Delivery</option>
+                                                <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
                                             </select>
-
-                                            <!-- Hidden Notes Field -->
-                                            <textarea name="notes"
-                                                    class="form-control mt-2 notes-field {{ $order->order_status == 'rejected' ? '' : 'd-none' }}"
-                                                    placeholder="Enter rejection reason...">{{ $order->notes }}</textarea>
                                     </td>
 
                                     <td>{{ $order->created_at->format('Y-m-d H:i') }}</td>
@@ -77,7 +74,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">No orders found.</td>
+                                    <td colspan="7" class="text-center">No orders found.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -90,19 +87,5 @@
         </div>
     </div>
 </div>
-
-
-<script>
-function toggleNotes(select) {
-    let form = select.closest("form");
-    let notesField = form.querySelector(".notes-field");
-
-    if (select.value === "rejected") {
-        notesField.classList.remove("d-none");
-    } else {
-        notesField.classList.add("d-none");
-    }
-}
-</script>
 
 @endsection

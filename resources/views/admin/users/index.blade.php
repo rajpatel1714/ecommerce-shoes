@@ -1,5 +1,20 @@
 @extends('admin.layouts.admin')
 
+<style>
+    .users-table thead th:nth-child(1),
+    .users-table thead th:nth-child(2),
+    .users-table tbody td:nth-child(1),
+    .users-table tbody td:nth-child(2) {
+        text-align: center !important;
+        vertical-align: middle;
+    }
+
+    .users-table thead th:nth-child(1),
+    .users-table thead th:nth-child(2) {
+        white-space: nowrap;
+    }
+</style>
+
 @section('content')
 <div class="row">
     <div class="col-md-12">
@@ -12,10 +27,11 @@
             </div>
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-dark table-hover mb-0">
+                    <table class="table table-dark table-hover mb-0 users-table">
                         <thead>
                             <tr class="text-secondary">
-                                <th>#</th>
+                                <th class="text-center">#</th>
+                                <th class="text-center">User_id</th>
                                 <th>Name</th>
                                 <th>Email</th>
                                 <th>Joined</th>
@@ -25,7 +41,8 @@
                         <tbody>
                             @forelse($users as $user)
                             <tr>
-                                <td>{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}</td>
+                                <td class="text-center">{{ $loop->iteration + ($users->firstItem() - 1) }}</td>
+                                <td class="text-center">{{ $user->id }}</td>
                                 <td>{{ $user->name }}</td>
                                 <td>{{ $user->email }}</td>
                                 <td>{{ $user->created_at->format('M d, Y') }}</td>

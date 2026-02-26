@@ -35,6 +35,146 @@
         <!-- Theme style  -->
         <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 
+        <style>
+            .support-chat-wrap {
+                position: fixed;
+                right: 22px;
+                bottom: 88px;
+                z-index: 1050;
+            }
+            .gototop {
+                z-index: 1040;
+            }
+            .support-chat-btn {
+                border: 0;
+                border-radius: 50%;
+                background: radial-gradient(circle at 28% 24%, #38bdf8 0%, #2563eb 45%, #1e1b4b 100%);
+                color: #fff;
+                box-shadow:
+                    0 16px 36px rgba(30, 64, 175, 0.45),
+                    inset 0 2px 12px rgba(255, 255, 255, 0.24);
+                display: inline-grid;
+                place-items: center;
+                align-items: center;
+                width: 64px;
+                height: 64px;
+                cursor: pointer;
+                position: relative;
+                transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+                animation: chatFloat 3.2s ease-in-out infinite;
+            }
+            .support-chat-btn::before {
+                content: '';
+                position: absolute;
+                inset: -4px;
+                border-radius: 50%;
+                border: 2px solid rgba(56, 189, 248, 0.35);
+                pointer-events: none;
+            }
+            .support-chat-btn:hover {
+                transform: translateY(-2px) scale(1.04);
+                filter: saturate(1.08);
+                box-shadow:
+                    0 20px 40px rgba(30, 64, 175, 0.52),
+                    inset 0 2px 12px rgba(255, 255, 255, 0.3);
+            }
+            .support-chat-btn .chat-icon {
+                width: 30px;
+                height: 30px;
+                stroke: currentColor;
+                fill: none;
+                stroke-width: 2.2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .support-chat-btn .chat-dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: #22c55e;
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+                animation: chatPulse 2s infinite;
+                position: absolute;
+                top: 6px;
+                right: 6px;
+            }
+            .support-chat-panel {
+                width: 290px;
+                margin-top: 10px;
+                border-radius: 16px;
+                border: 1px solid #dbe4ef;
+                background: #ffffff;
+                box-shadow: 0 18px 35px rgba(15, 23, 42, 0.18);
+                padding: 14px;
+                display: none;
+            }
+            .support-chat-wrap.open .support-chat-panel {
+                display: block;
+            }
+            .support-chat-title {
+                margin: 0;
+                font-weight: 800;
+                font-size: 15px;
+                color: #0f172a;
+            }
+            .support-chat-sub {
+                margin: 6px 0 12px;
+                color: #64748b;
+                font-size: 12px;
+                line-height: 1.45;
+            }
+            .support-chat-link {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                width: 100%;
+                border-radius: 10px;
+                background: #0f172a;
+                color: #ffffff;
+                font-weight: 700;
+                font-size: 12px;
+                text-decoration: none;
+                padding: 10px 12px;
+            }
+            .support-chat-link:hover {
+                color: #fff;
+                background: #1e293b;
+                text-decoration: none;
+            }
+            @keyframes chatPulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+                }
+                70% {
+                    box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+                }
+            }
+            @keyframes chatFloat {
+                0%, 100% {
+                    transform: translateY(0);
+                }
+                50% {
+                    transform: translateY(-3px);
+                }
+            }
+            @media (max-width: 767px) {
+                .support-chat-wrap {
+                    right: 14px;
+                    bottom: 78px;
+                }
+                .support-chat-panel {
+                    width: 260px;
+                }
+                .support-chat-btn {
+                    width: 58px;
+                    height: 58px;
+                }
+            }
+        </style>
+
 	    @stack('styles')
 	</head>
 	<body>
@@ -228,6 +368,22 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 		</footer>
 	</div>
 
+    @if(request()->routeIs('contact'))
+    <div class="support-chat-wrap" id="supportChatWrap">
+        <button type="button" class="support-chat-btn" id="supportChatBtn" aria-expanded="false" aria-controls="supportChatPanel">
+            <svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 14a6 6 0 0 1-6 6H8l-4 3v-9a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6z"></path>
+            </svg>
+            <span class="chat-dot" aria-hidden="true"></span>
+        </button>
+        <div class="support-chat-panel" id="supportChatPanel">
+            <p class="support-chat-title">Need Help?</p>
+            <p class="support-chat-sub">Talk to admin support for order updates, payment help, or account issues.</p>
+			<a href="{{ route('chat.index') }}" class="support-chat-link">Open Support Chat</a>
+        </div>
+    </div>
+    @endif
+
 	<div class="gototop js-top">
 		<a href="#" class="js-gotop"><i class="ion-ios-arrow-up"></i></a>
 	</div>
@@ -256,7 +412,25 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 	<!-- Main -->
 	<script src="{{ asset('js/main.js') }}"></script>
 
-	<script src="{{ asset('js/main.js') }}"></script>
+    <script>
+        (function () {
+            var wrap = document.getElementById('supportChatWrap');
+            var btn = document.getElementById('supportChatBtn');
+            if (!wrap || !btn) return;
+
+            btn.addEventListener('click', function () {
+                var isOpen = wrap.classList.toggle('open');
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!wrap.contains(event.target)) {
+                    wrap.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        })();
+    </script>
 
 	@stack('scripts')
 

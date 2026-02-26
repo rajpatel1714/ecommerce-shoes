@@ -61,7 +61,7 @@
                                         </div>
                                         <div class="cart-meta">
                                             <div class="cart-title">{{ $details['name'] }}</div>
-                                            <div class="cart-variant">Size: {{ $details['size'] }} <span class="dot">•</span> Color: {{ $details['color'] }}</div>
+                                            <div class="cart-variant">Size: {{ $details['size'] }}</div>
                                         </div>
                                     </a>
                                 @else
@@ -71,7 +71,7 @@
                                         </div>
                                         <div class="cart-meta">
                                             <div class="cart-title">{{ $details['name'] }}</div>
-                                            <div class="cart-variant">Size: {{ $details['size'] }} <span class="dot">•</span> Color: {{ $details['color'] }}</div>
+                                            <div class="cart-variant">Size: {{ $details['size'] }}</div>
                                         </div>
                                     </div>
                                 @endif
@@ -321,6 +321,7 @@
     }
 </script>
 @endpush
+
 
 
 

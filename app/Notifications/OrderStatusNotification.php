@@ -31,13 +31,8 @@ class OrderStatusNotification extends Notification
 
     private function getMessage()
     {
-        if ($this->order->order_status == 'approved') {
-            return "Your order #{$this->order->id} has been confirmed.";
-        }
-
-        if ($this->order->order_status == 'rejected') {
-            $reason = $this->order->notes ?: 'No reason provided.';
-            return "Your order #{$this->order->id} was rejected. Reason: {$reason}";
+        if ($this->order->order_status == 'delivered') {
+            return "Your order #{$this->order->id} has been delivered.";
         }
 
         return "Your order status updated.";

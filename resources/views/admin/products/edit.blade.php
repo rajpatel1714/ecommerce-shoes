@@ -107,13 +107,12 @@
                     <div id="new-images-preview" class="row mt-3"></div>
 
                     <div class="form-group mt-4">
-                        <label class="text-secondary">Variants (Size/Color)</label>
+                        <label class="text-secondary">Variants (Size)</label>
                         <div class="table-responsive">
                             <table class="table table-dark table-bordered mb-2" id="variants-table">
                                 <thead>
                                     <tr>
                                         <th>Size</th>
-                                        <th>Color</th>
                                         <th>Stock Qty</th>
                                         <th></th>
                                     </tr>
@@ -122,7 +121,6 @@
                                     @forelse($product->variants as $variant)
                                         <tr>
                                             <td><input type="text" name="variant_size[]" class="form-control bg-dark text-white border-secondary" value="{{ $variant->size }}" required></td>
-                                            <td><input type="text" name="variant_color[]" class="form-control bg-dark text-white border-secondary" value="{{ $variant->color }}" required></td>
                                             <td><input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary" value="{{ $variant->stock_quantity }}" min="0"></td>
                                             <td class="text-center">
                                                 <button type="button" class="btn btn-sm btn-danger remove-variant">Remove</button>
@@ -131,7 +129,6 @@
                                     @empty
                                         <tr>
                                             <td><input type="text" name="variant_size[]" class="form-control bg-dark text-white border-secondary" required></td>
-                                            <td><input type="text" name="variant_color[]" class="form-control bg-dark text-white border-secondary" required></td>
                                             <td><input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary" value="0" min="0"></td>
                                             <td class="text-center">
                                                 <button type="button" class="btn btn-sm btn-danger remove-variant" disabled>Remove</button>
@@ -142,7 +139,7 @@
                             </table>
                         </div>
                         <button type="button" class="btn btn-sm btn-outline-light" id="add-variant">Add Variant</button>
-                        <small class="text-muted mt-2 d-block">Add at least one size/color variant.</small>
+                        <small class="text-muted mt-2 d-block">Add at least one size variant.</small>
                     </div>
 
                     <div class="mt-4 border-top border-secondary pt-4">
@@ -241,7 +238,6 @@
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td><input type="text" name="variant_size[]" class="form-control bg-dark text-white border-secondary" required></td>
-                <td><input type="text" name="variant_color[]" class="form-control bg-dark text-white border-secondary" required></td>
                 <td><input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary" value="0" min="0"></td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-danger remove-variant">Remove</button>

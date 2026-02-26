@@ -90,6 +90,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&sensor=false"></script>
+@if(config('services.google_maps.key'))
+<script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&sensor=false"></script>
 <script src="{{ asset('js/google_map.js') }}"></script>
+@endif
 @endpush

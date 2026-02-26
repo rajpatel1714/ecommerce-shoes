@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\AdminUser;
 use Illuminate\Http\Request;
 use App\Models\Payment;
+use Illuminate\Notifications\DatabaseNotification;
 
 class PaymentStatusController extends Controller
 {
@@ -18,7 +20,7 @@ class PaymentStatusController extends Controller
     public function update(Request $request, $orderId)
     {
         $request->validate([
-            'payment_status' => 'required|in:pending,completed,failed'
+            'payment_status' => 'required|in:pending,paid'
         ]);
 
         $order = Order::findOrFail($orderId);
@@ -33,8 +35,39 @@ class PaymentStatusController extends Controller
         }
 
         $isStripe = strtolower((string) $order->payment_method) === 'stripe';
-        $payment->payment_status = $isStripe ? 'completed' : $request->payment_status;
+        $orderStatusRaw = strtolower(str_replace(' ', '_', (string) ($order->order_status ?? 'order_placed')));
+        $isDelivered = $orderStatusRaw === 'delivered';
+        $currentPaymentStatus = strtolower((string) ($payment->payment_status ?? 'pending'));
+
+        if (!$isStripe && strtolower((string) $order->payment_method) === 'cod' && $request->payment_status === 'paid' && !$isDelivered) {
+            return redirect()->route('admin.payment-status.index')
+                ->with('error', 'Products has not delivered yet.');
+        }
+
+        // Once marked paid, do not allow reverting to pending.
+        if ($currentPaymentStatus === 'paid' && $request->payment_status !== 'paid') {
+            return redirect()->route('admin.payment-status.index')
+                ->with('error', 'Paid status cannot be changed back to pending.');
+        }
+
+        $payment->payment_status = $isStripe ? 'paid' : $request->payment_status;
         $payment->save();
+
+        // COD delivered-payment reminder should disappear once payment is marked as paid.
+        if (!$isStripe && strtolower((string) $order->payment_method) === 'cod' && $payment->payment_status === 'paid') {
+            AdminUser::query()->each(function (AdminUser $admin) use ($order) {
+                $relatedUnread = $admin->unreadNotifications
+                    ->filter(function (DatabaseNotification $notification) use ($order) {
+                        $data = (array) $notification->data;
+                        return ($data['type'] ?? null) === 'cod_delivered_pending_payment'
+                            && (int) ($data['order_id'] ?? 0) === (int) $order->id;
+                    });
+
+                if ($relatedUnread->isNotEmpty()) {
+                    $relatedUnread->markAsRead();
+                }
+            });
+        }
 
         return redirect()->route('admin.payment-status.index')
             ->with('success', 'Payment status updated successfully!');

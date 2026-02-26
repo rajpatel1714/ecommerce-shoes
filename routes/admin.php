@@ -76,5 +76,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             '/product-images/{image}',
             [AdminController::class, 'productImageDestroy']
         )->name('product-images.destroy');
+
+        Route::get('/chats', [\App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chats.index');
+        Route::post('/chats/{conversation}/message', [\App\Http\Controllers\Admin\ChatController::class, 'send'])->name('chats.send');
+
     });
 });

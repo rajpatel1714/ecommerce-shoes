@@ -103,7 +103,14 @@
                     <!-- BOF Header Nav -->
                     <div class="navbar-menu d-flex ml-auto">
                         @php
-                            $adminNotifications = session('admin_notifications', []);
+                            $adminNotifications = [];
+                            if (auth('admin')->check()) {
+                                $adminNotifications = auth('admin')->user()
+                                    ->unreadNotifications()
+                                    ->latest()
+                                    ->take(10)
+                                    ->get();
+                            }
                             $adminNotificationCount = is_countable($adminNotifications) ? count($adminNotifications) : 0;
                         @endphp
                         <div class="menu-item">
@@ -117,9 +124,11 @@
                                 <h6 class="dropdown-header">Notifications</h6>
                                 @forelse($adminNotifications as $notification)
                                     @php
-                                        $item = is_array($notification) ? $notification : ['title' => $notification];
+                                        $item = is_object($notification) && isset($notification->data)
+                                            ? (array) $notification->data
+                                            : (is_array($notification) ? $notification : ['title' => (string) $notification]);
                                         $title = $item['title'] ?? 'Notification';
-                                        $meta = $item['time'] ?? null;
+                                        $meta = $item['message'] ?? ($item['time'] ?? null);
                                         $url = $item['url'] ?? null;
                                     @endphp
                                     @if($url)
@@ -215,6 +224,13 @@
                                 <span class="menu-text">Profile</span>
                             </a>
                         </li>
+                        <li class="{{ request()->routeIs('admin.chats.index') ? 'active' : '' }}">
+                            <a href="{{ route('admin.chats.index') }}">
+                                <i class="ti-comments"></i>
+                                <span class="menu-text">Chat with Users</span>
+                            </a>
+                        </li>
+
                         <li class="header-menu">
                             <span>Settings</span>
                         </li>

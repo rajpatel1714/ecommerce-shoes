@@ -2,235 +2,225 @@
 
 @push('styles')
 <style>
-    .orders-page {
-        --orders-accent: #0f766e;
-        --orders-accent-soft: #14b8a61a;
-        --orders-surface: #ffffff;
-        --orders-bg: linear-gradient(135deg, #f8fbff 0%, #f2f7f5 45%, #f9fafb 100%);
-        --orders-text: #0f172a;
-        --orders-muted: #64748b;
-        --orders-border: #e2e8f0;
-        background: var(--orders-bg);
+    .orders-hub {
+        background: linear-gradient(140deg, #f8fbff 0%, #f3f8f4 50%, #f8fafc 100%);
+        border: 1px solid #dbe4ef;
         border-radius: 24px;
-        padding: 10px 24px 28px;
-        margin-top: 0;
-        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.07);
+        padding: 20px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.07);
     }
-
-    .orders-title {
+    .orders-headline {
         font-family: 'Rokkitt', serif;
-        font-size: 34px;
+        font-size: 36px;
         line-height: 1;
-        letter-spacing: 0.4px;
-        color: var(--orders-text);
         margin: 0;
+        color: #0f172a;
     }
-
-    .orders-subtitle {
-        color: var(--orders-muted);
+    .orders-subline {
+        margin: 8px 0 0;
+        color: #64748b;
         font-size: 14px;
-        margin-top: 8px;
-        margin-bottom: 0;
     }
-
-    .orders-list {
-        margin-top: 28px;
-    }
-
-    .order-card {
-        background: var(--orders-surface);
-        border: 1px solid var(--orders-border);
+    .order-summary-card {
+        margin-top: 14px;
+        border: 1px solid #dbe4ef;
         border-radius: 18px;
-        padding: 12px 14px;
-        margin-bottom: 12px;
-        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
-        box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+        padding: 14px;
+        background: #ffffff;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-
-    .order-card:hover {
+    .order-summary-card:hover {
         transform: translateY(-2px);
-        border-color: #cbd5e1;
-        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.09);
+        border-color: #c7d4e6;
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
     }
-
-    .order-meta {
+    .order-chip {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 4px 10px;
+        gap: 6px;
+        background: #e0f2fe;
+        color: #0f172a;
         border-radius: 999px;
-        font-size: 11px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        background: var(--orders-accent-soft);
-        color: var(--orders-accent);
-        margin-bottom: 8px;
+        padding: 4px 10px;
     }
-
-    .order-info {
-        color: var(--orders-text);
-        font-size: 13px;
-        margin-bottom: 2px;
-    }
-
-    .order-info strong {
-        font-weight: 700;
-    }
-
-    .order-side {
-        text-align: right;
-    }
-
-    .order-status {
+    .summary-status {
         display: inline-flex;
         align-items: center;
-        justify-content: flex-end;
-        gap: 7px;
-        color: var(--orders-text);
+        gap: 6px;
         font-weight: 700;
-        margin-bottom: 4px;
+        color: #0f172a;
     }
 
-    .order-status::before {
-        content: '';
-        width: 9px;
-        height: 9px;
+    .summary-status .dot {
+        position: relative;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
-        background: #22c55e;
-        box-shadow: 0 0 0 4px #22c55e26;
+        background: #fff;
+        margin-right: 5px;
+        animation: zoomPulse 1.5s ease-in-out infinite;
     }
 
-    .order-amount {
-        font-size: 18px;
+    .summary-status .dot::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+    }
+    .summary-status .dot-static {
+        animation: none;
+        transform: none;
+    }
+    @keyframes zoomPulse {
+        0% {
+            transform: scale(1);
+            opacity: 1;
+        }
+        50% {
+            transform: scale(1.2);
+            opacity: 0.85;
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .summary-amount {
+        font-size: 10px;
         font-weight: 700;
-        color: var(--orders-text);
+        color: #7e0000;
+        line-height: 1;
     }
-
-    .order-items-wrap {
-        margin-top: 6px;
-        padding-top: 6px;
-        border-top: 1px dashed var(--orders-border);
+    .summary-track-btn {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: 600;
     }
-
-    .order-item-card {
+    .summary-cancel-btn {
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+    .summary-actions {
+        margin-top: 8px;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: nowrap;
+    }
+    .summary-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 132px;
+        min-height: 38px;
+        padding: 9px 14px;
+        border-radius: 12px;
+        line-height: 1;
+    }
+    .summary-action-icon {
+        width: 16px;
+        height: 16px;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+    .summary-track-btn.summary-action-btn {
+        background: #0f172a;
+        border-color: #0f172a;
+    }
+    .summary-track-btn.summary-action-btn:hover {
+        background: #1e293b;
+        border-color: #1e293b;
+    }
+    .summary-cancel-btn.summary-action-btn {
+        background: transparent;
+        border: 2px solid #dc2626;
+        color: #dc2626;
+    }
+    .summary-cancel-btn.summary-action-btn:hover {
+        background: #fef2f2;
+        border-color: #dc2626;
+        color: #b91c1c;
+    }
+    .summary-count {
+        margin-top: 5px;
+        color: #64748b;
+        font-size: 11px;
+        font-weight: 600;
+    }
+    .summary-side {
+        max-width: 320px;
+        margin-left: auto;
+    }
+    .summary-products {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #dbe4ef;
+    }
+    .summary-product {
         display: flex;
         align-items: center;
-        gap: 8px;
-        border: 1px solid var(--orders-border);
-        border-radius: 14px;
-        padding: 6px 8px;
-        background: #fbfdff;
-        height: 100%;
-    }
-
-    .order-item-thumb {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        background: #f1f5f9;
-        overflow: hidden;
-        flex-shrink: 0;
+        gap: 9px;
         border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #f8fafc;
+        padding: 7px 8px;
+        min-height: 54px;
     }
-
-    .order-item-thumb img {
+    .summary-product-thumb {
+        width: 50px;
+        height: 50px;
+        border-radius: 9px;
+        overflow: hidden;
+        border: 1px solid #dbe4ef;
+        flex-shrink: 0;
+        background: #f1f5f9;
+    }
+    .summary-product-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
-
-    .order-item-name {
+    .summary-product-name {
+        font-size: 13px;
         font-weight: 700;
-        color: var(--orders-text);
+        color: #0f172a;
         line-height: 1.2;
         margin-bottom: 2px;
     }
-
-    .order-item-meta {
-        color: var(--orders-muted);
-        font-size: 11px;
-        margin-bottom: 0;
+    .summary-product-meta {
+        font-size: 10px;
+        color: #64748b;
+        font-weight: 600;
     }
-
     .orders-empty {
+        margin-top: 12px;
         text-align: center;
-        padding: 36px 16px;
-        border: 1px dashed var(--orders-border);
+        border: 1px dashed #dbe4ef;
         border-radius: 14px;
-        background: #ffffffb3;
-        color: var(--orders-muted);
+        padding: 32px 14px;
+        color: #64748b;
         font-weight: 600;
-    }
-
-    .orders-pagination {
-        margin-top: 10px;
-    }
-
-    .orders-page .pagination {
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .orders-page .page-link {
-        border-radius: 10px;
-        border-color: var(--orders-border);
-        color: var(--orders-text);
-        min-width: 40px;
-        text-align: center;
-        font-weight: 600;
-    }
-
-    .orders-page .page-item.active .page-link {
-        background: var(--orders-accent);
-        border-color: var(--orders-accent);
-        color: #fff;
-    }
-
-    .colorlib-product {
-        padding-top: 0 !important;
-    }
-
-    .colorlib-product .row {
-        margin-top: 0 !important;
-    }
-
-    .breadcrumbs {
-        margin-bottom: 5px !important;
-    }
-
-
-    @media (max-width: 767.98px) {
-        .orders-page {
-            padding: 20px 14px;
-            border-radius: 18px;
-        }
-
-        .orders-title {
-            font-size: 30px;
-        }
-
-        .order-side {
-            text-align: left;
-            margin-top: 14px;
-        }
-
-        .order-status {
-            justify-content: flex-start;
-        }
-
-        .order-amount {
-            font-size: 18px;
-        }
+        background: #ffffffc9;
     }
 </style>
 @endpush
 
 @section('content')
-<div class="breadcrumbs" style="margin-bottom: 10px;">
+<div class="breadcrumbs">
     <div class="container">
-        <div class="row" style="margin-top:0; margin-bottom:0;">
+        <div class="row">
             <div class="col">
                 <p class="bread"><span><a href="{{ route('home') }}">Home</a></span> / <span>My Orders</span></p>
             </div>
@@ -238,123 +228,114 @@
     </div>
 </div>
 
-<div class="colorlib-product">
-    <div class="container" style="padding-top:0;">
-        <div class="row">
-            <div class="col-12">
-                <div class="orders-page">
-                    <h2 class="orders-title">My Orders</h2>
-                    <p class="orders-subtitle">Track recent purchases and item details in one place.</p>
+<div class="colorlib-product pt-0">
+    <div class="container">
+        <div class="orders-hub">
+            <h2 class="orders-headline">My Orders</h2>
+            <p class="orders-subline">Open any order to track progress and view ordered products.</p>
 
-                    <div class="orders-list">
-                        @forelse($orders as $order)
-                            <div class="order-card">
-                                <div class="order-meta">Order #{{ $order->id }}</div>
+            @forelse($orders as $order)
+                @php
+                    $statusRaw = strtolower(str_replace(' ', '_', (string) ($order->order_status ?? 'order_placed')));
+                    $isCanceled = in_array($statusRaw, ['canceled', 'cancelled'], true);
+                    $status = $isCanceled ? 'canceled' : $statusRaw;
+                    $statusColors = [
+                        'order_placed' => '#e6c300',
+                        'dispatched' => '#001c47',
+                        'out_for_delivery' => '#3a3efd',
+                        'delivered' => '#00802f',
+                        'canceled' => '#ff0000',
+                    ];
+                    $dotColor = $statusColors[$status] ?? '#9ca3af';
+                    $dotClass = in_array($status, ['delivered', 'canceled'], true) ? 'dot-static' : '';
+                    $isCancelable = in_array($status, ['order_placed', 'dispatched'], true);
 
-                                <div class="d-flex justify-content-between flex-wrap">
-                                    <div>
-                                        <div class="order-info"><strong>Order #:</strong> {{ $order->id }}</div>
-                                        <div class="order-info"><strong>Date:</strong> {{ $order->created_at->format('Y-m-d H:i') }}</div>
-                                    </div>
-                                    <div class="order-side">
-                                        <div class="order-status">
-                                            @php
-                                                $status = $order->order_status ?? 'pending';
+                    $cartItems = is_array($order->cart_items) ? $order->cart_items : [];
+                    $itemCount = count($cartItems)
+                        ? (int) collect($cartItems)->sum(fn ($item) => (int) ($item['quantity'] ?? 0))
+                        : (int) $order->items->sum('quantity');
+                    $previewItems = [];
+                    if (count($cartItems)) {
+                        $previewItems = array_slice($cartItems, 0, 2);
+                    } elseif ($order->items->count()) {
+                        $previewItems = $order->items->take(2)->map(function ($item) {
+                            $image = $item->product?->image;
+                            if (!$image && $item->product && $item->product->images->count() > 0) {
+                                $image = $item->product->images->first()->image_path;
+                            }
+                            return [
+                                'name' => $item->product_name,
+                                'quantity' => $item->quantity,
+                                'price' => $item->price,
+                                'image' => $image ?: 'images/placeholder.png',
+                            ];
+                        })->toArray();
+                    }
+                @endphp
 
-                                                if($status == 'pending'){
-                                                    $color = 'orange';
-                                                } elseif($status == 'approved'){
-                                                    $color = 'green';
-                                                } elseif($status == 'rejected'){
-                                                    $color = 'red';
-                                                } else {
-                                                    $color = 'gray';
-                                                }
-
-                                            @endphp
-
-                                            <div style="display:flex; align-items:center; gap:6px;">
-                                                <span style="width:10px; height:10px; border-radius:50%; background-color: {{ $color }};"></span>
-                                                <span style="font-weight:600;">
-                                                    {{ ucfirst($status) }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="order-amount">{{ strtoupper($order->currency) }} {{ number_format($order->amount, 2) }}</div>
-                                    </div>
+                <div class="order-summary-card">
+                    <div class="row align-items-start">
+                        <div class="col-md-8">
+                            <span class="order-chip">Order #{{ $order->id }}</span>
+                            <div class="mt-2 text-dark font-weight-bold">Placed: {{ $order->created_at->format('Y-m-d H:i') }}</div>
+                        </div>
+                        <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                            <div class="summary-side">
+                                <div class="summary-status justify-content-md-end">
+                                    <span class="dot {{ $dotClass }}" style="background: {{ $dotColor }}; color: {{ $dotColor }};"></span>
+                                    <span>{{ ucwords(str_replace('_', ' ', $status)) }}</span>
                                 </div>
-
-                                <div class="order-items-wrap">
-                                    @php
-                                        $items = is_array($order->cart_items) ? $order->cart_items : [];
-                                    @endphp
-
-                                    @if(count($items) === 0)
-                                        @if($order->items->count() > 0)
-                                            <div class="row">
-                                                @foreach($order->items as $item)
-                                                    @php
-                                                        $product = $item->product;
-                                                        $image = $product?->image;
-                                                        if (!$image && $product && $product->images->count() > 0) {
-                                                            $image = $product->images->first()->image_path;
-                                                        }
-                                                        $image = $image ?: 'images/placeholder.png';
-                                                    @endphp
-                                                    <div class="col-md-6 mb-3">
-                                                        <div class="order-item-card">
-                                                            <div class="order-item-thumb">
-                                                                <img src="{{ asset($image) }}" alt="{{ $item->product_name }}">
-                                                            </div>
-                                                            <div>
-                                                                <div class="order-item-name">{{ $item->product_name }}</div>
-                                                                <div class="order-item-meta">Qty: {{ $item->quantity }}</div>
-                                                                <div class="order-item-meta">Price: &#8377;{{ number_format($item->price, 2) }}</div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @else
-                                            <div class="text-muted">
-                                                <p>No items found for this order.</p>
-                                            </div>
-                                        @endif
-                                    @else
-                                        <div class="row">
-                                            @foreach($items as $item)
-                                                <div class="col-md-6 mb-3">
-                                                    <div class="order-item-card">
-                                                        <div class="order-item-thumb">
-                                                            <img src="{{ asset($item['image'] ?? 'images/placeholder.png') }}" alt="{{ $item['name'] ?? 'Product' }}">
-                                                        </div>
-                                                        <div>
-                                                            <div class="order-item-name">{{ $item['name'] ?? 'Product' }}</div>
-                                                            <div class="order-item-meta">Qty: {{ $item['quantity'] ?? 1 }}</div>
-                                                            <div class="order-item-meta">Price: &#8377;{{ number_format($item['price'] ?? 0, 2) }}</div>
-                                                            @if(!empty($item['size']) || !empty($item['color']))
-                                                                <div class="order-item-meta">
-                                                                    @if(!empty($item['size'])) Size: {{ $item['size'] }} @endif
-                                                                    @if(!empty($item['color'])) | Color: {{ $item['color'] }} @endif
-                                                                </div>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endif
+                                <div class="summary-amount">{{ strtoupper($order->currency) }} {{ number_format($order->amount, 2) }}</div>
+                                <div class="summary-count">{{ $itemCount }} items</div>
+                                <div class="summary-actions">
+                                    <a href="{{ route('orders.show', $order) }}" class="btn btn-primary summary-track-btn summary-action-btn">
+                                        <svg class="summary-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                            <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"></path>
+                                            <circle cx="12" cy="11" r="2.2"></circle>
+                                        </svg>
+                                        <span>Track Order</span>
+                                    </a>
+                                @if($isCancelable)
+                                    <form action="{{ route('orders.cancel', $order) }}" method="POST" class="m-0">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="btn summary-cancel-btn summary-action-btn" onclick="return confirm('Are you sure you want to cancel this order?');">
+                                            <svg class="summary-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                                <path d="M18 6L6 18M6 6l12 12"></path>
+                                            </svg>
+                                            <span>Cancel Order</span>
+                                        </button>
+                                    </form>
+                                @endif
                                 </div>
                             </div>
-                        @empty
-                            <div class="orders-empty">No orders found.</div>
-                        @endforelse
+                        </div>
                     </div>
 
-                    <div class="orders-pagination">
-                        {{ $orders->links() }}
-                    </div>
+                    @if(count($previewItems))
+                        <div class="row summary-products">
+                            @foreach($previewItems as $item)
+                                <div class="col-md-6 mb-2">
+                                    <div class="summary-product">
+                                        <div class="summary-product-thumb">
+                                            <img src="{{ asset($item['image'] ?? 'images/placeholder.png') }}" alt="{{ $item['name'] ?? 'Product' }}">
+                                        </div>
+                                        <div>
+                                            <div class="summary-product-name">{{ $item['name'] ?? 'Product' }}</div>
+                                            <div class="summary-product-meta">Qty: {{ $item['quantity'] ?? 1 }} | Price: ₹{{ number_format($item['price'] ?? 0, 2) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
+            @empty
+                <div class="orders-empty">No orders yet.</div>
+            @endforelse
+
+            <div class="mt-3">
+                {{ $orders->links() }}
             </div>
         </div>
     </div>

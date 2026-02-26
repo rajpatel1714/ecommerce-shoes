@@ -80,12 +80,6 @@ class ProductController extends Controller
             });
         }
 
-        if ($request->has('color')) {
-            $query->whereHas('variants', function ($q) use ($request) {
-                $q->where('color', $request->color);
-            });
-        }
-
         if ($request->has('min_price')) {
             $query->where('base_price', '>=', $request->min_price);
         }
@@ -122,7 +116,6 @@ class ProductController extends Controller
         $brands = Brand::whereIn('id', $brandIds)->orderBy('name')->get();
 
         $sizes = \App\Models\ProductVariant::distinct()->pluck('size')->sort();
-        $colors = \App\Models\ProductVariant::distinct()->pluck('color')->sort();
 
         $category = $selectedSubcategory ?? $selectedCategory;
         if ($category) {
@@ -134,7 +127,6 @@ class ProductController extends Controller
             'brands',
             'categories',
             'sizes',
-            'colors',
             'category',
             'selectedCategory',
             'selectedSubcategory',

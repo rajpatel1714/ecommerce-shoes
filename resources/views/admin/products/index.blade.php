@@ -41,6 +41,7 @@
                                 <th>Name</th>
                                 <th>Category</th>
                                 <th>Brand</th>
+                                <th>Quantity</th>
                                 <th>Price</th>
                                 <th>Actions</th>
                             </tr>
@@ -61,6 +62,7 @@
                                 <td>{{ $product->name }}</td>
                                 <td>{{ $product->category->name }}</td>
                                 <td>{{ $product->brand->name }}</td>
+                                <td>{{ (int) $product->variants->groupBy(fn ($variant) => trim((string) $variant->size))->sum(fn ($variantsBySize) => (int) $variantsBySize->min('stock_quantity')) }}</td>
                                 <td>₹{{ number_format($product->base_price, 2) }}</td>
                                 <td>
                                     <div class="admin-action-group">
@@ -78,7 +80,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="6" class="text-center">No products found.</td>
+                                <td colspan="8" class="text-center">No products found.</td>
                             </tr>
                             @endforelse
                         </tbody>

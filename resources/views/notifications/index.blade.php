@@ -7,39 +7,47 @@
     @forelse($notifications as $notification)
         @php
             $isUnread = is_null($notification->read_at);
-            $data = $notification->data;
+            $data = (array) $notification->data;
+            $type = $data['type'] ?? 'order_update';
+            $status = $data['status'] ?? null;
+            $title = $data['title'] ?? (($data['order_id'] ?? null) ? 'Order #'.$data['order_id'] : 'Notification');
+            $message = str_replace('Reason:', "\nReason:", (string) ($data['message'] ?? ''));
+            $url = $data['url'] ?? null;
         @endphp
 
-        <div class="notification-card {{ $isUnread ? 'unread' : '' }}">
-            
+        @php
+            if ($type === 'chat_reply') {
+                $redirectUrl = route('chat.index');
+            } elseif (!empty($data['order_id'])) {
+                $redirectUrl = route('orders.show', $data['order_id']);
+            } else {
+                $redirectUrl = '#';
+            }
+        @endphp
+
+        <a href="{{ $redirectUrl }}"
+            class="notification-card {{ $isUnread ? 'unread' : '' }}"
+            style="text-decoration:none; color:inherit;">
             <div class="icon">
-                @if($data['status'] == 'approved')
-                    ✔
-                @elseif($data['status'] == 'rejected')
-                    ✖
+                @if($type === 'chat_reply')
+                    &#128172;
+                @elseif($status === 'approved')
+                    &#10004;
+                @elseif($status === 'canceled')
+                    &#10006;
                 @else
-                    🔔
+                    &#128276;
                 @endif
             </div>
 
             <div class="content">
-                <div class="title">
-                    Order #{{ $data['order_id'] ?? 'N/A' }}
-                </div>
+                <div class="title">{{ $title }}</div>
 
-                <div class="message">
-                    @php
-                        $message = str_replace('Reason:', "\nReason:", $data['message'] ?? '');
-                    @endphp
-                    {!! nl2br(e($message)) !!}
-                </div>
+                <div class="message">{!! nl2br(e($message)) !!}</div>
 
-                <div class="time">
-                    {{ $notification->created_at->diffForHumans() }}
-                </div>
+                <div class="time">{{ $notification->created_at->diffForHumans() }}</div>
             </div>
-        </div>
-
+        </a>
     @empty
         <div class="text-center text-muted">No notifications yet</div>
     @endforelse
@@ -86,6 +94,11 @@
     color: #999;
     margin-top: 5px;
 }
+
+.notification-card {
+    cursor: pointer;
+}
 </style>
 
 @endsection
+

@@ -87,21 +87,8 @@
                                 <input type="hidden" name="size" id="selected-size" required>
                                 <small id="size-error" class="text-danger d-none">Please select a size.</small>
                             </div>
-                            <div class="block-26 mb-4">
-                                <h4>Color</h4>
-                                <ul id="color-list">
-                                    @php
-                                        $colors = $product->variants->pluck('color')->unique();
-                                    @endphp
-                                    @foreach($colors as $color)
-                                        <li><a href="javascript:void(0)" class="color-option" data-color="{{ $color }}">{{ $color }}</a></li>
-                                    @endforeach
-                                </ul>
-                                <input type="hidden" name="color" id="selected-color" required>
-                                <small id="color-error" class="text-danger d-none">Please select a color.</small>
-                            </div>
                             @if(!$hasVariants)
-                                <p class="text-muted mb-3">No size/color options available for this product.</p>
+                                <p class="text-muted mb-3">No size options available for this product.</p>
                             @endif
                         </div>
                         <div class="block-26 mb-4">
@@ -205,27 +192,14 @@
             $('#selected-size').val($(this).data('size'));
         });
 
-        $('.color-option').click(function(){
-            $('.color-option').parent().removeClass('active');
-            $(this).parent().addClass('active');
-            $('#selected-color').val($(this).data('color'));
-            $('#color-error').addClass('d-none');
-        });
-
         $('form[action="{{ route('cart.add') }}"]').on('submit', function(e){
             const sizeMissing = !$('#selected-size').val();
-            const colorMissing = !$('#selected-color').val();
-            if (sizeMissing || colorMissing) {
+            if (sizeMissing) {
                 e.preventDefault();
                 if (sizeMissing) {
                     $('#size-error').removeClass('d-none');
                 } else {
                     $('#size-error').addClass('d-none');
-                }
-                if (colorMissing) {
-                    $('#color-error').removeClass('d-none');
-                } else {
-                    $('#color-error').addClass('d-none');
                 }
             }
         });

@@ -71,13 +71,12 @@
                     </div>
 
                     <div class="form-group mb-4">
-                        <label class="text-secondary uppercase small font-weight-bold">Variants (Size/Color)</label>
+                        <label class="text-secondary uppercase small font-weight-bold">Variants (Size)</label>
                         <div class="table-responsive">
                             <table class="table table-dark table-bordered mb-2" id="variants-table">
                                 <thead>
                                     <tr>
                                         <th>Size</th>
-                                        <th>Color</th>
                                         <th>Stock Qty</th>
                                         <th></th>
                                     </tr>
@@ -85,8 +84,13 @@
                                 <tbody>
                                     <tr>
                                         <td><input type="text" name="variant_size[]" class="form-control bg-dark text-white border-secondary" required></td>
-                                        <td><input type="text" name="variant_color[]" class="form-control bg-dark text-white border-secondary" required></td>
-                                        <td><input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary" value="0" min="0"></td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-1 qty-wrap">
+                                                <button type="button" class="btn btn-sm btn-secondary qty-minus">-</button>
+                                                <input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary qty-input" value="0" min="0">
+                                                <button type="button" class="btn btn-sm btn-secondary qty-plus">+</button>
+                                            </div>
+                                        </td>
                                         <td class="text-center">
                                             <button type="button" class="btn btn-sm btn-danger remove-variant" disabled>Remove</button>
                                         </td>
@@ -95,7 +99,7 @@
                             </table>
                         </div>
                         <button type="button" class="btn btn-sm btn-outline-light" id="add-variant">Add Variant</button>
-                        <small class="text-muted mt-2 d-block">Add at least one size/color variant.</small>
+                        <small class="text-muted mt-2 d-block">Add at least one size variant.</small>
                     </div>
 
                     <div class="mt-5 border-top border-secondary pt-4">
@@ -132,7 +136,6 @@
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td><input type="text" name="variant_size[]" class="form-control bg-dark text-white border-secondary" required></td>
-                <td><input type="text" name="variant_color[]" class="form-control bg-dark text-white border-secondary" required></td>
                 <td><input type="number" name="variant_stock_quantity[]" class="form-control bg-dark text-white border-secondary" value="0" min="0"></td>
                 <td class="text-center">
                     <button type="button" class="btn btn-sm btn-danger remove-variant">Remove</button>
@@ -143,9 +146,15 @@
         });
 
         tableBody.addEventListener('click', function (e) {
-            if (e.target.classList.contains('remove-variant')) {
-                e.target.closest('tr').remove();
-                updateRemoveButtons();
+            if (e.target.classList.contains('qty-plus')) {
+                const input = e.target.closest('.qty-wrap').querySelector('.qty-input');
+                input.value = parseInt(input.value || 0, 10) + 1;
+            }
+
+            if (e.target.classList.contains('qty-minus')) {
+                const input = e.target.closest('.qty-wrap').querySelector('.qty-input');
+                const next = parseInt(input.value || 0, 10) - 1;
+                input.value = next < 0 ? 0 : next;
             }
         });
 

@@ -33,7 +33,7 @@ class AdminController extends Controller
 
     public function products(Request $request)
     {
-        $query = Product::with(['category', 'brand', 'images']);
+        $query = Product::with(['category', 'brand', 'images', 'variants']);
 
         // Filter by Main Category (Parent)
         if ($request->has('parent_id') && $request->parent_id != '') {
@@ -82,8 +82,6 @@ class AdminController extends Controller
             'images.*' => 'required|file|mimes:jpeg,png,jpg,webp,gif,svg,bmp,tiff,jfif,avif|max:20480',
             'variant_size' => 'required|array|min:1',
             'variant_size.*' => 'required|string|max:50',
-            'variant_color' => 'required|array|min:1',
-            'variant_color.*' => 'required|string|max:50',
             'variant_stock_quantity.*' => 'nullable|integer|min:0',
         ]);
 
@@ -121,20 +119,31 @@ class AdminController extends Controller
             }
 
             $sizes = $request->input('variant_size', []);
-            $colors = $request->input('variant_color', []);
             $stocks = $request->input('variant_stock_quantity', []);
+            $mergedVariants = [];
 
             foreach ($sizes as $i => $size) {
-                $color = $colors[$i] ?? '';
-                $skuBase = 'P' . $product->id . '-' . Str::slug($size) . '-' . Str::slug($color);
+                $normalizedSize = trim((string) $size);
+                if ($normalizedSize === '') {
+                    continue;
+                }
+                if (!array_key_exists($normalizedSize, $mergedVariants)) {
+                    $mergedVariants[$normalizedSize] = ($stocks[$i] !== null && $stocks[$i] !== '') ? (int) $stocks[$i] : 0;
+                }
+            }
+
+            $variantIndex = 1;
+            foreach ($mergedVariants as $size => $stockQuantity) {
+                $skuBase = 'P' . $product->id . '-' . Str::slug($size);
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'size' => $size,
-                    'color' => $color,
-                    'sku' => $skuBase . '-' . ($i + 1),
+                    'color' => '',
+                    'sku' => $skuBase . '-' . $variantIndex,
                     'additional_price' => 0,
-                    'stock_quantity' => $stocks[$i] !== null && $stocks[$i] !== '' ? $stocks[$i] : 0,
+                    'stock_quantity' => $stockQuantity,
                 ]);
+                $variantIndex++;
             }
         });
 
@@ -144,6 +153,14 @@ class AdminController extends Controller
     public function productEdit(Product $product)
     {
         $product->load(['images', 'category', 'variants']);
+        $mergedVariants = $product->variants
+            ->groupBy(fn ($variant) => trim((string) $variant->size))
+            ->map(function ($variantsBySize) {
+                $variant = $variantsBySize->first();
+                return $variant;
+            })
+            ->values();
+        $product->setRelation('variants', $mergedVariants);
         $parentId = $product->category?->parent_id ?? $product->category_id;
         $categories = Category::where('parent_id', $parentId)->get();
         $brands = Brand::all();
@@ -162,8 +179,6 @@ class AdminController extends Controller
             'images.*' => 'nullable|file|mimes:jpeg,png,jpg,webp,gif,svg,bmp,tiff,jfif,avif|max:20480',
             'variant_size' => 'required|array|min:1',
             'variant_size.*' => 'required|string|max:50',
-            'variant_color' => 'required|array|min:1',
-            'variant_color.*' => 'required|string|max:50',
             'variant_stock_quantity.*' => 'nullable|integer|min:0',
         ]);
 
@@ -200,21 +215,32 @@ class AdminController extends Controller
             }
 
             $sizes = $request->input('variant_size', []);
-            $colors = $request->input('variant_color', []);
             $stocks = $request->input('variant_stock_quantity', []);
+            $mergedVariants = [];
 
             $product->variants()->delete();
             foreach ($sizes as $i => $size) {
-                $color = $colors[$i] ?? '';
-                $skuBase = 'P' . $product->id . '-' . Str::slug($size) . '-' . Str::slug($color);
+                $normalizedSize = trim((string) $size);
+                if ($normalizedSize === '') {
+                    continue;
+                }
+                if (!array_key_exists($normalizedSize, $mergedVariants)) {
+                    $mergedVariants[$normalizedSize] = ($stocks[$i] !== null && $stocks[$i] !== '') ? (int) $stocks[$i] : 0;
+                }
+            }
+
+            $variantIndex = 1;
+            foreach ($mergedVariants as $size => $stockQuantity) {
+                $skuBase = 'P' . $product->id . '-' . Str::slug($size);
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'size' => $size,
-                    'color' => $color,
-                    'sku' => $skuBase . '-' . ($i + 1),
+                    'color' => '',
+                    'sku' => $skuBase . '-' . $variantIndex,
                     'additional_price' => 0,
-                    'stock_quantity' => $stocks[$i] !== null && $stocks[$i] !== '' ? $stocks[$i] : 0,
+                    'stock_quantity' => $stockQuantity,
                 ]);
+                $variantIndex++;
             }
         });
 
@@ -441,7 +467,11 @@ class AdminController extends Controller
 
     public function orders()
     {
-        $orders = Order::latest()->paginate(10)->withQueryString();
+        $orders = Order::with('user')
+            ->whereNotIn('order_status', ['canceled', 'cancelled'])
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
         return view('admin.orders.index', compact('orders'));
     }
 

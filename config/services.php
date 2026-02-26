@@ -27,6 +27,10 @@ return [
         'exchange_rate' => env('STRIPE_EXCHANGE_RATE', 1),
     ],
 
+    'google_maps' => [
+        'key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

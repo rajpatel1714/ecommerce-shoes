@@ -33,7 +33,6 @@ class CartController extends Controller
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'size' => 'required|string',
-            'color' => 'required|string',
             'quantity' => 'nullable|integer|min:1|max:10',
         ]);
 
@@ -47,11 +46,10 @@ class CartController extends Controller
 
         $variant = ProductVariant::with('product.images')
             ->where('product_id', $request->product_id)
-            ->where('color', $request->color)
             ->where('size', $request->size)
             ->first();
         if (!$variant) {
-            return back()->with('error', 'Selected size/color is not available for this product.');
+            return back()->with('error', 'Selected size is not available for this product.');
         }
 
         $cart = $this->getCart();
@@ -67,7 +65,6 @@ class CartController extends Controller
         } else {
             $cart[$id] = [
                 "name" => $variant->product->name,
-                "color" => $variant->color,
                 "size" => $variant->size,
                 "brand" => $variant->product->brand->name,
                 "quantity" => $quantity,
