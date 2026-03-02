@@ -1,17 +1,16 @@
 @extends('admin.layouts.admin')
 
 <style>
-    .users-table thead th:nth-child(1),
-    .users-table thead th:nth-child(2),
-    .users-table tbody td:nth-child(1),
-    .users-table tbody td:nth-child(2) {
-        text-align: center !important;
+    .users-table thead th,
+    .users-table tbody td {
+        text-align: center;
         vertical-align: middle;
+        white-space: nowrap;
     }
 
-    .users-table thead th:nth-child(1),
-    .users-table thead th:nth-child(2) {
-        white-space: nowrap;
+    .users-table tbody td:last-child form {
+        display: inline-block;
+        margin: 0;
     }
 </style>
 
@@ -32,10 +31,10 @@
                             <tr class="text-secondary">
                                 <th class="text-center">#</th>
                                 <th class="text-center">User_id</th>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Joined</th>
-                                <th>Actions</th>
+                                <th class="text-center">Name</th>
+                                <th class="text-center">Email</th>
+                                <th class="text-center">Joined</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -43,9 +42,9 @@
                             <tr>
                                 <td class="text-center">{{ $loop->iteration + ($users->firstItem() - 1) }}</td>
                                 <td class="text-center">{{ $user->id }}</td>
-                                <td>{{ $user->name }}</td>
-                                <td>{{ $user->email }}</td>
-                                <td>{{ $user->created_at->format('M d, Y') }}</td>
+                                <td class="text-center">{{ $user->name }}</td>
+                                <td class="text-center">{{ $user->email }}</td>
+                                <td class="text-center">{{ $user->created_at->format('M d, Y') }}</td>
                                 <td>
                                     <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Are you sure?')">
                                         @csrf
@@ -56,7 +55,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="5" class="text-center">No users found.</td>
+                                <td colspan="6" class="text-center">No users found.</td>
                             </tr>
                             @endforelse
                         </tbody>

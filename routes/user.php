@@ -8,8 +8,11 @@
     use App\Http\Controllers\User\OrderController;
     use App\Http\Controllers\User\AddressController;
     use App\Http\Controllers\StripeController;
+    use App\Http\Controllers\RazorpayController;
     use App\Http\Controllers\User\NotificationController;
     use App\Http\Controllers\Auth\GoogleController;
+    use App\Models\Order;
+
 
     Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.login');
     Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
@@ -83,7 +86,15 @@
                 auth()->user()->update(['cart_json' => []]);
             }
             session()->forget('cart');
-            return view('order-complete');
+
+            $order = null;
+            $lastOrderId = session('last_order_id');
+
+            if ($lastOrderId) {
+                $order = Order::where('user_id', auth()->id())->find($lastOrderId);
+            }
+
+            return view('order-complete', compact('order'));
         })->name('order.success');
 
         Route::post('/stripe/checkout-session', [StripeController::class, 'createCheckoutSession'])
@@ -92,4 +103,8 @@
             ->name('stripe.success');
         Route::get('/stripe/cancel', [StripeController::class, 'cancel'])
             ->name('stripe.cancel');
+        Route::post('/razorpay/upi-link', [RazorpayController::class, 'createUpiLink'])
+            ->name('razorpay.upi-link');
+        Route::get('/razorpay/success/{order}', [RazorpayController::class, 'success'])
+            ->name('razorpay.success');
     });

@@ -53,6 +53,19 @@ class CartController extends Controller
         }
 
         $cart = $this->getCart();
+        $id = $variant->id;
+
+        $available = (int) $variant->stock_quantity;
+        if ($available < 1) {
+            return back()->with('error', "Stock not available for size {$variant->size}.");
+        }
+
+        $existingQty = isset($cart[$id]) ? (int) $cart[$id]['quantity'] : 0;
+        $newQty = $existingQty + $quantity;
+
+        if ($newQty > $available) {
+            return back()->with('error', "Stock not available, only {$available} available for size {$variant->size}.");
+        }
 
         $basePrice = $variant->product->discounted_price ?? $variant->product->base_price;
         $price = $basePrice + $variant->additional_price;
@@ -82,12 +95,35 @@ class CartController extends Controller
 
     public function update(Request $request)
     {
-        if($request->id && $request->quantity){
-            $cart = $this->getCart();
-            $cart[$request->id]["quantity"] = $request->quantity;
-            $this->saveCart($cart);
-            session()->flash('success', 'Cart updated successfully');
+        $request->validate([
+            'id' => 'required|integer',
+            'quantity' => 'required|integer|min:1|max:10',
+        ]);
+
+        $cart = $this->getCart();
+        $id = (int) $request->id;
+        $qty = (int) $request->quantity;
+
+        if (!isset($cart[$id])) {
+            return response()->json(['message' => 'Cart item not found.'], 404);
         }
+
+        $variant = ProductVariant::find($id);
+        if (!$variant) {
+            return response()->json(['message' => 'Product variant not found.'], 404);
+        }
+
+        $available = (int) $variant->stock_quantity;
+        if ($qty > $available) {
+            return response()->json([
+                'message' => "Stock not available, only {$available} available for size {$variant->size}."
+            ], 422);
+        }
+
+        $cart[$id]['quantity'] = $qty;
+        $this->saveCart($cart);
+
+        return response()->json(['message' => 'Cart updated successfully']);
     }
 
     public function remove(Request $request)

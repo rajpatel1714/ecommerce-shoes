@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Address;
-use App\Notifications\OrderStatusNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -54,7 +53,6 @@ class StripeController extends Controller
 
         $meta = [
             'full_name' => $savedAddress?->full_name ?? $request->input('full_name'),
-            'payer_email' => auth()->user()->email,
             'phone' => $savedAddress?->phone ?? $request->input('phone'),
             'address' => $savedAddress?->address ?? $request->input('address'),
             'state' => $savedAddress?->state ?? $request->input('state'),
@@ -148,16 +146,19 @@ class StripeController extends Controller
     {
         $secretKey = config('services.stripe.secret');
         $sessionId = $request->query('session_id');
+        $order = null;
 
         if (!$secretKey || !$sessionId) {
-            return redirect()->route('order.success');
+            return redirect()->route('order.success')
+                ->with('last_order_id', $order?->id);
         }
 
         $sessionResponse = Http::withToken($secretKey)
             ->get("https://api.stripe.com/v1/checkout/sessions/{$sessionId}");
 
         if (!$sessionResponse->successful()) {
-            return redirect()->route('order.success');
+            return redirect()->route('order.success')
+                ->with('last_order_id', $order?->id);
         }
 
         $session = $sessionResponse->json();
@@ -168,7 +169,8 @@ class StripeController extends Controller
 
         $existingOrder = Order::where('stripe_session_id', $session['id'] ?? $sessionId)->first();
         if ($existingOrder) {
-            return redirect()->route('order.success');
+            return redirect()->route('order.success')
+                ->with('last_order_id', $existingOrder?->id);
         }
 
         $paymentIntentId = $session['payment_intent'] ?? null;
@@ -240,7 +242,6 @@ class StripeController extends Controller
 
                 $order = Order::create([
                     'user_id' => auth()->id(),
-                    'payer_email' => $meta['payer_email'] ?? auth()->user()->email,
                     'payment_method' => 'stripe',
                     'stripe_session_id' => $session['id'] ?? $sessionId,
                     'stripe_payment_intent_id' => $paymentIntentId,
@@ -259,6 +260,7 @@ class StripeController extends Controller
                         'payment_intent' => $payment,
                     ],
                 ]);
+                $order->assignOrderNoIfMissing();
 
                 foreach ($cart as $item) {
                     $variantId = (int) ($item['variant_id'] ?? 0);
@@ -293,7 +295,8 @@ class StripeController extends Controller
         }
         session()->forget('cart');
 
-        return redirect()->route('order.success');
+        return redirect()->route('order.success')
+            ->with('last_order_id', $order?->id);
     }
 
     public function cancel()
@@ -302,3 +305,4 @@ class StripeController extends Controller
             ->with('error', 'Payment canceled. Please try again.');
     }
 }
+

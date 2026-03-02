@@ -282,7 +282,7 @@
                 <p class="bread">
                     <span><a href="{{ route('home') }}">Home</a></span> /
                     <span><a href="{{ route('orders.index') }}">My Orders</a></span> /
-                    <span>Order #{{ $order->id }}</span>
+                    <span>{{ $order->order_no ?? ('#' . $order->id) }}</span>
                 </p>
             </div>
         </div>
@@ -292,7 +292,7 @@
 <div class="colorlib-product pt-0">
     <div class="container">
         <div class="track-shell">
-            <h2 class="track-title">Track Order #{{ $order->id }}</h2>
+            <h2 class="track-title">Track {{ $order->order_no ?? ('#' . $order->id) }}</h2>
             <p class="track-sub">Live progress and ordered product details.</p>
 
             <div class="track-card">

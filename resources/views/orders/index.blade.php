@@ -276,7 +276,7 @@
                 <div class="order-summary-card">
                     <div class="row align-items-start">
                         <div class="col-md-8">
-                            <span class="order-chip">Order #{{ $order->id }}</span>
+                            <span class="order-chip">{{ $order->order_no ?? ('#' . $order->id) }}</span>
                             <div class="mt-2 text-dark font-weight-bold">Placed: {{ $order->created_at->format('Y-m-d H:i') }}</div>
                         </div>
                         <div class="col-md-4 text-md-right mt-3 mt-md-0">

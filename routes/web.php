@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RazorpayController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 
 require __DIR__.'/user.php';
 require __DIR__.'/admin.php';
@@ -15,3 +17,7 @@ Route::get('/cart/add', function () {
 Route::get('/order-complete', function () {
     return 'Payment Successful';
 })->name('order.complete');
+
+Route::post('/webhooks/razorpay', [RazorpayController::class, 'webhook'])
+    ->withoutMiddleware([VerifyCsrfToken::class])
+    ->name('razorpay.webhook');

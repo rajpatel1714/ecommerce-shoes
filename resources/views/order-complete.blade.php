@@ -97,8 +97,18 @@
                         <div class="oc-check">
                             <i class="icon-check"></i>
                         </div>
-                        <h2 class="mb-3">Thank you for purchasing!</h2>
-                        <p class="text-muted mb-4">Your order has been placed successfully.</p>
+                        @php 
+                            $order = $order ?? null;
+                            $orderLabel = $order->order_no ?? ('#' . ($order->id ?? ''));
+                        @endphp
+
+                        <h2 class="mb-3">Way to go! Your order is confirmed.</h2>
+                        @if($order)
+                            <p class="text-muted mb-2">Order: <strong>{{ $orderLabel }}</strong></p>
+                            <p class="text-muted mb-4">Amount: <strong>{{ strtoupper($order->currency) }} {{ number_format((float)$order->amount, 2) }}</strong></p>
+                        @else
+                            <p class="text-muted mb-4">Your order has been placed successfully.</p>
+                        @endif
                         <div class="oc-actions d-flex flex-wrap justify-content-center gap-3">
                             <a href="{{ route('home') }}" class="btn btn-primary">Home</a>
                             <a href="{{ route('products.index') }}" class="btn btn-outline-primary"><i class="icon-shopping-cart"></i> Continue Shopping</a>

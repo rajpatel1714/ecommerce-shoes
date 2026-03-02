@@ -10,6 +10,7 @@ use App\Notifications\OrderStatusNotification;
 use App\Notifications\AdminCodDeliveredNotification;
 use App\Models\Payment;
 use Illuminate\Notifications\DatabaseNotification;
+use App\Models\ProductVariant;
 use Illuminate\Support\Facades\DB;
 
 
@@ -22,14 +23,14 @@ class OrderController extends Controller
         $newStatus = $request->input('order_status');
 
         $request->validate([
-            'order_status' => 'required|in:order_placed,dispatched,out_for_delivery,delivered',
+            'order_status' => 'required|in:order_placed,dispatched,out_for_delivery,delivered,canceled',
             'notes' => 'nullable|string',
         ]);
 
         $allowedTransitions = [
-            'order_placed' => ['dispatched'],
-            'dispatched' => ['out_for_delivery'],
-            'out_for_delivery' => ['delivered'],
+            'order_placed' => ['dispatched', 'canceled'],
+            'dispatched' => ['out_for_delivery', 'canceled'],
+            'out_for_delivery' => ['delivered', 'canceled'],
             'delivered' => [],
             'canceled' => [],
         ];
@@ -38,9 +39,36 @@ class OrderController extends Controller
             return back()->with('error', "Invalid status transition: {$previousStatus} -> {$newStatus}");
         }
 
-        DB::transaction(function () use ($order, $newStatus) {
+        DB::transaction(function () use ($order, $newStatus, $previousStatus) {
             $order->order_status = $newStatus;
             $order->save();
+
+            if ($previousStatus !== 'canceled' && $newStatus === 'canceled') {
+                $grouped = [];
+
+                foreach ($order->items as $item) {
+                    $productId = (int) ($item->product_id ?? 0);
+                    $size = trim((string) ($item->size ?? ''));
+                    $qty = (int) ($item->quantity ?? 0);
+
+                    if (!$productId || $size === '' || $qty < 1) {
+                        continue;
+                    }
+
+                    $key = $productId . '|' . $size;
+                    if (!isset($grouped[$key])) {
+                        $grouped[$key] = ['product_id' => $productId, 'size' => $size, 'qty' => 0];
+                    }
+                    $grouped[$key]['qty'] += $qty;
+                }
+
+                foreach ($grouped as $g) {
+                    ProductVariant::where('product_id', $g['product_id'])
+                        ->where('size', $g['size'])
+                        ->increment('stock_quantity', $g['qty']);
+                }
+            }
+
 
             // Keep COD payment pending by default; admin updates to paid manually from payment-status page.
             if (strtolower((string)$order->payment_method) === 'cod') {

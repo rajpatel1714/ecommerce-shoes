@@ -8,9 +8,9 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
-use App\Notifications\OrderStatusNotification;
 use Illuminate\Support\Facades\DB;
 use App\Models\ProductVariant;
+use Illuminate\Validation\Rule;
 use RuntimeException;
 
 class CheckoutController extends Controller
@@ -50,14 +50,23 @@ class CheckoutController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'saved_address_id' => ['required', 'exists:addresses,id'],
-            'payment_method'   => ['required'],
-            'terms'            => ['accepted'],
+            'saved_address_id' => [
+                'required',
+                Rule::exists('addresses', 'id')->where(fn ($q) => $q->where('user_id', auth()->id())),
+            ],
+            'payment_method' => ['required', Rule::in(['cod', 'stripe', 'bank', 'bank_transfer', 'razorpay_upi'])],
+            'bank_reference' => ['nullable', 'string', 'max:100', 'required_if:payment_method,bank,bank_transfer'],
+            'terms' => ['accepted'],
         ]);
 
         $address = Address::where('id', $request->saved_address_id)
             ->where('user_id', auth()->id())
             ->first();
+
+        if (!$address || empty($address->phone)) {
+            return back()->with('error', 'Selected address is missing phone number.');
+        }
+
 
         $cart = auth()->check()
             ? (auth()->user()->cart_json ?? [])
@@ -68,9 +77,14 @@ class CheckoutController extends Controller
                 ->with('error', 'Your cart is empty');
         }
 
-        if ($request->payment_method === 'stripe') {
-            return back()->with('error', 'Stripe payment must be completed first.');
+        if (in_array($request->payment_method, ['stripe', 'razorpay_upi'], true)) {
+            return back()->with('error', 'Online payment must be completed first.');
         }
+
+        $paymentMethod = $request->payment_method === 'bank' ? 'bank_transfer' : $request->payment_method;
+        $bankReference = $paymentMethod === 'bank_transfer'
+            ? trim((string) $request->input('bank_reference'))
+            : null;
 
         DB::beginTransaction();
 
@@ -122,8 +136,7 @@ class CheckoutController extends Controller
 
             $order = Order::create([
                 'user_id' => auth()->id(),
-                'payer_email' => auth()->user()->email,
-                'payment_method' => $request->payment_method,
+                'payment_method' => $paymentMethod,
                 'order_status' => 'order_placed',
                 'amount' => $total,
                 'currency' => 'INR',
@@ -132,8 +145,9 @@ class CheckoutController extends Controller
                 'address' => $address->address,
                 'city' => $address->city,
                 'zip' => $address->zip,
-                'notes' => null,
+                'notes' => $bankReference ? ('Bank Ref: ' . $bankReference) : null,
             ]);
+            $order->assignOrderNoIfMissing();
 
             foreach ($cart as $item) {
                 OrderItem::create([
@@ -157,13 +171,14 @@ class CheckoutController extends Controller
 
             Payment::create([
                 'order_id' => $order->id,
-                'payment_method' => $request->payment_method,
-                'payment_status' => $request->payment_method === 'cod' ? 'pending' : 'paid',
+                'payment_method' => $paymentMethod,
+                'payment_status' => in_array($paymentMethod, ['cod', 'bank_transfer'], true) ? 'pending' : 'paid',
                 'amount' => $total,
-                'transaction_id' => null,
+                'transaction_id' => $paymentMethod === 'bank_transfer' ? $bankReference : null,
             ]);
 
             DB::commit();
+
 
             if (auth()->check()) {
                 auth()->user()->update(['cart_json' => null]);
@@ -171,8 +186,10 @@ class CheckoutController extends Controller
                 session()->forget('cart');
             }
 
-            return redirect()->route('home')
-                ->with('success', 'Order placed successfully!');
+            return redirect()->route('order.success')
+                ->with('success', 'Order placed successfully!')
+                ->with('last_order_id', $order->id);
+
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -180,3 +197,4 @@ class CheckoutController extends Controller
         }
     }
 }
+

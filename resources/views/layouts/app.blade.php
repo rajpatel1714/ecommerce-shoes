@@ -374,7 +374,11 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
             <svg class="chat-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M20 14a6 6 0 0 1-6 6H8l-4 3v-9a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6z"></path>
             </svg>
-            <span class="chat-dot" aria-hidden="true"></span>
+            @auth
+                @if(!empty($chatHasUnreadAdminReply))
+                    <span class="chat-dot" aria-hidden="true"></span>
+                @endif
+            @endauth
         </button>
         <div class="support-chat-panel" id="supportChatPanel">
             <p class="support-chat-title">Need Help?</p>

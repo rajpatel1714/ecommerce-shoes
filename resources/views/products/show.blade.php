@@ -14,6 +14,14 @@
 @extends('layouts.app')
 
 @section('content')
+@if(session('error'))
+    <div class="container mt-3">
+        <div class="stock-alert stock-alert-danger">
+            {{ session('error') }}
+        </div>
+    </div>
+@endif
+
 <div class="breadcrumbs">
     <div class="container">
         <div class="row">
@@ -206,6 +214,18 @@
     });
 </script>
 <style>
+    .stock-alert {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.35;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+    .stock-alert-danger {
+        color: #fff;
+        background: #dc2626;
+        border: 2px solid #991b1b;
+    }
     .single-product-image img {
         width: 100%;
         height: auto;

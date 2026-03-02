@@ -27,6 +27,12 @@ return [
         'exchange_rate' => env('STRIPE_EXCHANGE_RATE', 1),
     ],
 
+    'razorpay' => [
+        'key' => env('RAZORPAY_KEY'),
+        'secret' => env('RAZORPAY_SECRET'),
+        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
+    ],
+
     'google_maps' => [
         'key' => env('GOOGLE_MAPS_API_KEY'),
     ],
@@ -50,6 +56,19 @@ return [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
+    ],
+
+    'twilio' => [
+        'sid' => env('TWILIO_SID'),
+        'token' => env("TWILIO_AUTH_TOKEN"),
+        'from' => env('TWILIO_FROM'),
+    ],
+
+    'bank_transfer' => [
+        'account_name' => env('BANK_ACCOUNT_NAME', 'Footwear Studio'),
+        'account_number' => env('BANK_ACCOUNT_NUMBER', 'XXXXXXXXXXXX'),
+        'ifsc' => env('BANK_IFSC', 'XXXX0000000'),
+        'bank_name' => env('BANK_NAME', 'Your Bank Name'),
     ],
 
 ];

@@ -19,16 +19,14 @@ class Order extends Model
     }
 
     protected $fillable = [
+        'order_no',
         'user_id',
         'payment_method',
         'stripe_session_id',
         'stripe_payment_intent_id',
-        'status',
         'order_status',
         'amount',
         'currency',
-        'payer_email',
-        'payer_id',
         'full_name',
         'phone',
         'address',
@@ -38,7 +36,6 @@ class Order extends Model
         'notes',
         'cart_items',
         'stripe_response',
-        'notes',
     ];
 
     protected $casts = [
@@ -59,5 +56,15 @@ class Order extends Model
     public function payment()
     {
         return $this->hasOne(\App\Models\Payment::class);
+    }
+
+    public function assignOrderNoIfMissing(): void
+    {
+        if (!empty($this->order_no)) {
+            return;
+        }
+
+        $this->order_no = sprintf('FW-%s-%06d', now()->format('Ymd'), $this->id);
+        $this->save();
     }
 }

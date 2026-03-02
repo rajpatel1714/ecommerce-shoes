@@ -44,7 +44,7 @@
                         <tbody>
                             @forelse($orders as $order)
                                 <tr>
-                                    <td>#ORD-{{ str_pad($order->id, 5, '0', STR_PAD_LEFT) }}</td>
+                                    <td>{{ $order->order_no ?? ('#ORD-' . str_pad($order->id, 5, '0', STR_PAD_LEFT)) }}</td>
                                     <td>{{ $order->full_name ?? 'N/A' }}</td>
                                     <td>{{ $order->payer_email ?? $order->user?->email ?? 'N/A' }}</td>
                                     <td>{{ strtoupper($order->currency) }} {{ number_format($order->amount, 2) }}</td>

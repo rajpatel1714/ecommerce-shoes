@@ -34,7 +34,8 @@ class PaymentStatusController extends Controller
             $payment->amount = $order->amount;
         }
 
-        $isStripe = strtolower((string) $order->payment_method) === 'stripe';
+        $onlineMethods = ['stripe', 'razorpay_upi'];
+        $isOnline = in_array(strtolower((string) $order->payment_method), $onlineMethods, true);
         $orderStatusRaw = strtolower(str_replace(' ', '_', (string) ($order->order_status ?? 'order_placed')));
         $isDelivered = $orderStatusRaw === 'delivered';
         $currentPaymentStatus = strtolower((string) ($payment->payment_status ?? 'pending'));
@@ -50,7 +51,7 @@ class PaymentStatusController extends Controller
                 ->with('error', 'Paid status cannot be changed back to pending.');
         }
 
-        $payment->payment_status = $isStripe ? 'paid' : $request->payment_status;
+        $payment->payment_status = $isOnline ? 'paid' : $request->payment_status;
         $payment->save();
 
         // COD delivered-payment reminder should disappear once payment is marked as paid.

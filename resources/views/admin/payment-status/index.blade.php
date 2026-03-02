@@ -25,9 +25,9 @@
                 @foreach($orders as $key => $order)
                     @php
                         $paymentMethod = strtolower((string) ($order->payment_method ?? $order->payment->payment_method ?? ''));
-                        $isStripe = $paymentMethod === 'stripe';
+                        $isOnline = in_array($paymentMethod, ['stripe', 'razorpay_upi'], true);
                         $rawStatus = strtolower((string) ($order->payment->payment_status ?? 'pending'));
-                        $currentStatus = $isStripe ? 'paid' : (in_array($rawStatus, ['pending', 'paid'], true) ? $rawStatus : 'pending');
+                        $currentStatus = $isOnline ? 'paid' : (in_array($rawStatus, ['pending', 'paid'], true) ? $rawStatus : 'pending');
                         $isLockedPaid = $currentStatus === 'paid';
                     @endphp
                     <tr>
@@ -45,7 +45,7 @@
                                     {{ $isLockedPaid ? 'disabled' : '' }}
                                     onchange="this.form.submit()">
 
-                                        @if(!$isStripe && !$isLockedPaid)
+                                        @if(!$isOnline && !$isLockedPaid)
                                             <option value="pending"
                                                 {{ $currentStatus == 'pending' ? 'selected' : '' }}>
                                                 Pending
