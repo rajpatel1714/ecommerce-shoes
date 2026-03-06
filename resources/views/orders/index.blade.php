@@ -299,7 +299,7 @@
                                     <form action="{{ route('orders.cancel', $order) }}" method="POST" class="m-0">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="btn summary-cancel-btn summary-action-btn" onclick="return confirm('Are you sure you want to cancel this order?');">
+                                        <button type="submit" class="btn summary-cancel-btn summary-action-btn" onclick="event.preventDefault(); openCancelOrderModal(this.form);">
                                             <svg class="summary-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                                                 <path d="M18 6L6 18M6 6l12 12"></path>
                                             </svg>
@@ -341,3 +341,16 @@
     </div>
 </div>
 @endsection
+
+
+@push('scripts')
+<script>
+function openCancelOrderModal(form) {
+    AppDialog.confirm({
+        title: 'Cancel Order',
+        message: 'Are you sure you want to cancel this order?',
+        onConfirm: () => form.submit()
+    });
+}
+</script>
+@endpush

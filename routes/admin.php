@@ -5,14 +5,13 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminPasswordResetLinkController;
 use App\Http\Controllers\Admin\AdminNewPasswordController;
-use App\Http\Controllers\Admin\ProductImageController;
 use App\Http\Controllers\Admin\PaymentStatusController;
 use App\Http\Controllers\Admin\OrderController;
-
-
+use App\Http\Controllers\Admin\CalendarController;
+use App\Http\Middleware\DispatchDueAdminReminders;
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    // Guest admin (login)
+    // Admin (login)
     Route::middleware('guest:admin')->group(function () {
         Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
         Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
@@ -23,7 +22,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     // Authenticated admin
-    Route::middleware('auth:admin')->group(function () {
+    Route::middleware(['auth:admin', DispatchDueAdminReminders::class])->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         
         // Products
@@ -62,23 +61,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/payment-status', [PaymentStatusController::class, 'index'])->name('payment-status.index');
         Route::put('/payment-status/{order}', [PaymentStatusController::class, 'update'])->name('payment.update');
 
-        Route::put('/orders/{order}/status',
-            [OrderController::class, 'updateStatus']
-        )->name('orders.updateStatus');
+        Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+        Route::get('/calendar/events', [CalendarController::class, 'events'])->name('calendar.events');
+        Route::post('/calendar/reminders', [CalendarController::class, 'storeReminder'])->name('calendar.reminders.store');
+        Route::delete('/calendar/reminders/{note}', [CalendarController::class, 'destroyReminder'])->name('calendar.reminders.destroy');
+        Route::get('/calendar/day-events', [CalendarController::class, 'dayEvents'])->name('calendar.day-events');
+        Route::post('/notifications/read-all', [CalendarController::class, 'markNotificationsRead'])->name('notifications.read-all');
 
-        // Product Images
-        Route::post(
-            '/product-images/{image}/set-primary',
-            [AdminController::class, 'setPrimaryImage']
-        )->name('product-images.set-primary');
-
-        Route::delete(
-            '/product-images/{image}',
-            [AdminController::class, 'productImageDestroy']
-        )->name('product-images.destroy');
-
+        Route::put('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
+        Route::post('/product-images/{image}/set-primary',[AdminController::class, 'setPrimaryImage'])->name('product-images.set-primary');
+        Route::delete('/product-images/{image}',[AdminController::class, 'productImageDestroy'])->name('product-images.destroy');
         Route::get('/chats', [\App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chats.index');
         Route::post('/chats/{conversation}/message', [\App\Http\Controllers\Admin\ChatController::class, 'send'])->name('chats.send');
-
     });
 });

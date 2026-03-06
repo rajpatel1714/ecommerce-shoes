@@ -25,7 +25,7 @@
                 @foreach($orders as $key => $order)
                     @php
                         $paymentMethod = strtolower((string) ($order->payment_method ?? $order->payment->payment_method ?? ''));
-                        $isOnline = in_array($paymentMethod, ['stripe', 'razorpay_upi'], true);
+                        $isOnline = in_array($paymentMethod, ['stripe'], true);
                         $rawStatus = strtolower((string) ($order->payment->payment_status ?? 'pending'));
                         $currentStatus = $isOnline ? 'paid' : (in_array($rawStatus, ['pending', 'paid'], true) ? $rawStatus : 'pending');
                         $isLockedPaid = $currentStatus === 'paid';

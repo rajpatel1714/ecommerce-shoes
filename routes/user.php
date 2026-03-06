@@ -8,7 +8,6 @@
     use App\Http\Controllers\User\OrderController;
     use App\Http\Controllers\User\AddressController;
     use App\Http\Controllers\StripeController;
-    use App\Http\Controllers\RazorpayController;
     use App\Http\Controllers\User\NotificationController;
     use App\Http\Controllers\Auth\GoogleController;
     use App\Models\Order;
@@ -25,7 +24,6 @@
 
     Route::get('/about', fn () => view('about'))->name('about');
     Route::get('/contact', fn () => view('contact'))->name('contact');
-    Route::get('/wishlist', fn () => view('wishlist'))->name('wishlist');
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/{slug}', [ProductController::class, 'show'])->name('products.show');
@@ -103,8 +101,4 @@
             ->name('stripe.success');
         Route::get('/stripe/cancel', [StripeController::class, 'cancel'])
             ->name('stripe.cancel');
-        Route::post('/razorpay/upi-link', [RazorpayController::class, 'createUpiLink'])
-            ->name('razorpay.upi-link');
-        Route::get('/razorpay/success/{order}', [RazorpayController::class, 'success'])
-            ->name('razorpay.success');
     });

@@ -118,24 +118,9 @@
 
                 {{-- RIGHT COLUMN - PAYMENT --}}
                 <div class="col-lg-4 d-flex">
-                    <div class="cart-detail h-100 w-100">
+                    <div class="cart-detail h-auto w-auto" style="border:1px solid #e5e7eb; border-radius:10px;">
 
                         <h2>Payment Method</h2>
-
-                        <div class="form-group">
-                            <div class="col-md-12">
-                                <div class="radio">
-                                    <label>
-                                        <input type="radio"
-                                               name="payment_method"
-                                               id="razorpay-upi-radio"
-                                               value="razorpay_upi"
-                                               {{ old('payment_method') === 'razorpay_upi' ? 'checked' : '' }}>
-                                        UPI / QR (Razorpay)
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
 
                         <div class="form-group">
                             <div class="col-md-12">
@@ -162,20 +147,6 @@
                                                {{ old('payment_method') === 'stripe' ? 'checked' : '' }}>
                                         Stripe (Card)
                                     </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-group d-none" id="razorpay-upi-box">
-                            <div class="col-md-12">
-                                <div class="border rounded p-3 bg-light mb-2">
-                                    <strong>Razorpay UPI Payment</strong>
-                                    <div class="small text-muted mt-2">
-                                        You will be redirected to Razorpay secure page.
-                                    </div>
-                                    <div class="small mt-2">
-                                        Pay via UPI app or QR. Payment confirmation is automatic.
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -274,12 +245,10 @@
 @push('scripts')
 <script>
 const stripeRadio = document.getElementById('stripe-radio');
-const razorpayUpiRadio = document.getElementById('razorpay-upi-radio');
 const placeOrderBtn = document.getElementById('place-order-btn');
 const savedAddressRadios = document.querySelectorAll('input[name="saved_address_id"]');
 const termsCheckbox = document.getElementById('terms-checkbox');
 const termsError = document.getElementById('terms-error');
-const razorpayUpiBox = document.getElementById('razorpay-upi-box');
 const checkoutForm = document.getElementById('checkout-form');
 const confirmModal = document.getElementById('confirmOrderModal');
 const confirmBtn = document.getElementById('coConfirmBtn');
@@ -295,19 +264,10 @@ function updatePayButton() {
     if (stripeRadio && stripeRadio.checked) {
         placeOrderBtn.textContent = 'Pay with Card';
         placeOrderBtn.dataset.mode = 'stripe';
-    } else if (razorpayUpiRadio && razorpayUpiRadio.checked) {
-        placeOrderBtn.textContent = 'Pay with UPI';
-        placeOrderBtn.dataset.mode = 'razorpay';
     } else {
         placeOrderBtn.textContent = 'Place an order';
         placeOrderBtn.dataset.mode = 'normal';
     }
-}
-
-function updateUpiBox() {
-    if (!razorpayUpiBox) return;
-    const isRazorpayUpi = razorpayUpiRadio && razorpayUpiRadio.checked;
-    razorpayUpiBox.classList.toggle('d-none', !isRazorpayUpi);
 }
 
 function getSelectedAddress() {
@@ -316,14 +276,11 @@ function getSelectedAddress() {
 
 function openConfirmModal() {
     const isStripe = stripeRadio && stripeRadio.checked;
-    const isRazorpayUpi = razorpayUpiRadio && razorpayUpiRadio.checked;
 
     coModalTitle.textContent = 'Confirm your order?';
     coModalSub.textContent = isStripe
         ? 'You will be redirected to Stripe payment.'
-        : (isRazorpayUpi
-            ? 'You will be redirected to Razorpay UPI/QR payment.'
-            : 'Cash on Delivery order will be placed now.');
+        : 'Cash on Delivery order will be placed now.';
 
     confirmModal.classList.remove('d-none');
 }
@@ -336,12 +293,10 @@ function closeConfirmModal() {
 document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
     radio.addEventListener('change', function () {
         updatePayButton();
-        updateUpiBox();
     });
 });
 
 updatePayButton();
-updateUpiBox();
 
 if (placeOrderBtn) {
     placeOrderBtn.addEventListener('click', function (e) {
@@ -355,14 +310,16 @@ if (placeOrderBtn) {
 
         const selectedAddress = getSelectedAddress();
         if (!selectedAddress) {
-            alert('Please select a delivery address.');
+            AppDialog.alert({
+                title: 'Address Required',
+                message: 'Please select a delivery address.'
+            });
             return;
         }
 
         openConfirmModal();
     });
 }
-
 
 confirmBtn?.addEventListener('click', function () {
     if (isSubmitting) return;
@@ -374,30 +331,19 @@ confirmBtn?.addEventListener('click', function () {
 
     const selectedAddress = getSelectedAddress();
     const isStripe = stripeRadio && stripeRadio.checked;
-    const isRazorpayUpi = razorpayUpiRadio && razorpayUpiRadio.checked;
 
-    // COD
-    if (!isStripe && !isRazorpayUpi) {
+    if (!isStripe) {
         checkoutForm.submit();
         return;
     }
 
-    // Stripe / Razorpay
-    const endpoint = isStripe
-        ? "{{ route('stripe.checkout-session') }}"
-        : "{{ route('razorpay.upi-link') }}";
-
-    const payload = isStripe
-        ? { address_id: selectedAddress.value, save_address: 0 }
-        : { address_id: selectedAddress.value, terms: 1 };
-
-    fetch(endpoint, {
+    fetch("{{ route('stripe.checkout-session') }}", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             "X-CSRF-TOKEN": "{{ csrf_token() }}"
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ address_id: selectedAddress.value, save_address: 0 })
     })
     .then(res => res.json())
     .then(data => {
@@ -405,7 +351,10 @@ confirmBtn?.addEventListener('click', function () {
         window.location.href = data.url;
     })
     .catch(err => {
-        alert(err?.message || 'Payment start failed. Please try again.');
+        AppDialog.alert({
+            title: 'Payment Error',
+            message: err?.message || 'Payment start failed. Please try again.'
+        });
         isSubmitting = false;
         placeOrderBtn.disabled = false;
         confirmBtn.disabled = false;

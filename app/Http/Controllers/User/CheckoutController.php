@@ -54,7 +54,7 @@ class CheckoutController extends Controller
                 'required',
                 Rule::exists('addresses', 'id')->where(fn ($q) => $q->where('user_id', auth()->id())),
             ],
-            'payment_method' => ['required', Rule::in(['cod', 'stripe', 'bank', 'bank_transfer', 'razorpay_upi'])],
+            'payment_method' => ['required', Rule::in(['cod', 'stripe', 'bank', 'bank_transfer'])],
             'bank_reference' => ['nullable', 'string', 'max:100', 'required_if:payment_method,bank,bank_transfer'],
             'terms' => ['accepted'],
         ]);
@@ -77,7 +77,7 @@ class CheckoutController extends Controller
                 ->with('error', 'Your cart is empty');
         }
 
-        if (in_array($request->payment_method, ['stripe', 'razorpay_upi'], true)) {
+        if ($request->payment_method === 'stripe') {
             return back()->with('error', 'Online payment must be completed first.');
         }
 
@@ -116,6 +116,22 @@ class CheckoutController extends Controller
                     ];
                 }
                 $groupRequested[$groupKey]['qty'] += $qty;
+            }
+
+            foreach ($cart as $item) {
+                $variantId = (int) ($item['variant_id'] ?? 0);
+                $qty = (int) ($item['quantity'] ?? 0);
+
+                $variant = $variantId ? ProductVariant::find($variantId) : null;
+                if (!$variant || $qty < 1) {
+                    return redirect()->route('cart.index')
+                        ->with('error', 'Invalid cart item found. Please update your cart.');
+                }
+
+                if ($qty > (int) $variant->stock_quantity) {
+                    return redirect()->route('cart.index')
+                        ->with('error', "Stock not available, only {$variant->stock_quantity} available for size {$variant->size}.");
+                }
             }
 
             foreach ($groupRequested as $group) {

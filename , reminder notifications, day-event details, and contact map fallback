@@ -1,0 +1,52 @@
+warning: in the working copy of '.env.example', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/Admin/AdminController.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/Admin/OrderController.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/Admin/PaymentStatusController.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'app/Http/Controllers/User/CartController.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'config/app.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/admin/layouts/admin.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/admin/payment-status/index.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/admin/products/edit.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/admin/products/index.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/cart/index.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/checkout.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/app.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/order-complete.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/orders/index.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/orders/show.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'resources/views/products/show.blade.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/admin.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/auth.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/console.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/user.php', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'routes/web.php', LF will be replaced by CRLF the next time Git touches it
+.env.example
+app/Http/Controllers/Admin/AdminController.php
+app/Http/Controllers/Admin/OrderController.php
+app/Http/Controllers/Admin/PaymentStatusController.php
+app/Http/Controllers/RazorpayController.php
+app/Http/Controllers/User/CartController.php
+app/Http/Controllers/User/CheckoutController.php
+config/app.php
+config/services.php
+database/migrations/2026_02_27_081010_add_order_no_to_orders_table.php
+public/images/products/1770702971_0.jpg
+resources/views/admin/layouts/admin.blade.php
+resources/views/admin/payment-status/index.blade.php
+resources/views/admin/products/edit.blade.php
+resources/views/admin/products/index.blade.php
+resources/views/auth/login.blade.php
+resources/views/cart/index.blade.php
+resources/views/checkout.blade.php
+resources/views/contact.blade.php
+resources/views/layouts/app.blade.php
+resources/views/order-complete.blade.php
+resources/views/orders/index.blade.php
+resources/views/orders/show.blade.php
+resources/views/products/show.blade.php
+resources/views/wishlist.blade.php
+routes/admin.php
+routes/auth.php
+routes/console.php
+routes/user.php
+routes/web.php

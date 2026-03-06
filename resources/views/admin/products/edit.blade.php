@@ -69,7 +69,7 @@
                     <div class="form-group mt-4">
                         <label class="text-secondary">Current Images</label>
                         <div class="row mb-3">
-                            @forelse($product->images as $image)
+                            @forelse($product->images->sortByDesc('is_primary') as $image)
                                 <div class="col-md-2 col-sm-4 mb-3 position-relative">
                                     <div class="border border-secondary p-1 rounded bg-dark">
                                         <img src="{{ asset($image->image_path) }}" class="img-fluid rounded" style="height: 120px; width: 100%; object-fit: cover;">
@@ -83,9 +83,11 @@
                                                         <i class="ti-star"></i>
                                                     </button>
                                                 @endif
-                                                <button type="button" class="btn btn-xs btn-danger" onclick="deleteImage({{ $image->id }})" title="Delete Image">
-                                                    <i class="ti-trash"></i>
-                                                </button>
+                                                @if(!$image->is_primary)
+                                                    <button type="button" class="btn btn-xs btn-danger" onclick="deleteImage({{ $image->id }})" title="Delete Image">
+                                                        <i class="ti-trash"></i>
+                                                    </button>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
@@ -114,7 +116,6 @@
                                     <tr>
                                         <th>Size</th>
                                         <th>Stock Qty</th>
-                                        <th></th>
                                     </tr>
                                 </thead>
                                 <tbody>

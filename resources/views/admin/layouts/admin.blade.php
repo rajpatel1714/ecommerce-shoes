@@ -114,10 +114,16 @@
                             $adminNotificationCount = is_countable($adminNotifications) ? count($adminNotifications) : 0;
                         @endphp
                         <div class="menu-item">
-                            <a href="#" class="btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <a href="#"
+                               class="btn"
+                               id="adminNotificationBell"
+                               data-read-url="{{ route('admin.notifications.read-all') }}"
+                               data-toggle="dropdown"
+                               aria-haspopup="true"
+                               aria-expanded="false">
                                 <i class="ti-bell"></i>
                                 @if($adminNotificationCount > 0)
-                                    <span class="badge badge-pill badge-danger">{{ $adminNotificationCount }}</span>
+                                    <span id="adminNotificationBadge" class="badge badge-pill badge-danger">{{ $adminNotificationCount }}</span>
                                 @endif
                             </a>
                             <div class="dropdown-menu dropdown-menu-right notifications-dropdown">
@@ -186,6 +192,12 @@
                             <a href="{{ route('admin.products.index') }}">
                                 <i class="ti-package"></i>
                                 <span class="menu-text">Products</span>
+                            </a>
+                        </li>
+                        <li class="{{ request()->routeIs('admin.calendar.*') ? 'active' : '' }}">
+                            <a href="{{ route('admin.calendar.index') }}">
+                                <i class="ti-calendar"></i>
+                                <span class="menu-text">Calendar</span>
                             </a>
                         </li>
                         <li class="{{ request()->routeIs('admin.categories.index') ? 'active' : '' }}">
@@ -344,6 +356,30 @@
     <!-- EOF WRAPPER -->
 
     <script src="{{ asset('admin_assets/js/siqtheme.js') }}"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const bell = document.getElementById('adminNotificationBell');
+        if (!bell) return;
+
+        bell.addEventListener('click', function () {
+            const badge = document.getElementById('adminNotificationBadge');
+            if (!badge) return;
+
+            fetch(bell.dataset.readUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            }).then(function () {
+                badge.remove();
+            }).catch(function () {
+                // Keep current UI state if request fails.
+            });
+        });
+    });
+    </script>
     @stack('scripts')
 </body>
 

@@ -13,7 +13,6 @@ use Illuminate\Notifications\DatabaseNotification;
 use App\Models\ProductVariant;
 use Illuminate\Support\Facades\DB;
 
-
 class OrderController extends Controller
 {
     public function updateStatus(Request $request, $id)
@@ -68,7 +67,6 @@ class OrderController extends Controller
                         ->increment('stock_quantity', $g['qty']);
                 }
             }
-
 
             // Keep COD payment pending by default; admin updates to paid manually from payment-status page.
             if (strtolower((string)$order->payment_method) === 'cod') {
