@@ -146,7 +146,7 @@
 			.app-dialog-card h4{margin:0 0 8px;color:#0f172a}
 			.app-dialog-card p{margin:0 0 14px;color:#475569}
 			.app-dialog-actions{display:flex;gap:10px;justify-content:flex-end}
-			.d-none{display:none!important}
+			.app-hidden{display:none!important}
 
             @keyframes chatPulse {
                 0% {
@@ -453,9 +453,9 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 
 				t.textContent = title;
 				m.textContent = message;
-				box.classList.remove('d-none');
+				box.classList.remove('app-hidden');
 
-				const close = () => box.classList.add('d-none');
+				const close = () => box.classList.add('app-hidden');
 				const okHandler = () => { close(); onConfirm(); cleanup(); };
 				const cancelHandler = () => { close(); cleanup(); };
 
@@ -476,7 +476,7 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 
 
 	@stack('scripts')
-	<div id="appDialog" class="app-dialog d-none">
+	<div id="appDialog" class="app-dialog app-hidden">
 		<div class="app-dialog-card">
 			<h4 id="appDialogTitle">Please confirm</h4>
 			<p id="appDialogMessage"></p>
