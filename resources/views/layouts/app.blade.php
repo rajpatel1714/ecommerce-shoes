@@ -141,6 +141,13 @@
                 background: #1e293b;
                 text-decoration: none;
             }
+			.app-dialog{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:3000}
+			.app-dialog-card{width:min(92vw,380px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,.25)}
+			.app-dialog-card h4{margin:0 0 8px;color:#0f172a}
+			.app-dialog-card p{margin:0 0 14px;color:#475569}
+			.app-dialog-actions{display:flex;gap:10px;justify-content:flex-end}
+			.d-none{display:none!important}
+
             @keyframes chatPulse {
                 0% {
                     box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
@@ -313,7 +320,6 @@
 								<li><a href="{{ route('contact') }}">Contact</a></li>
 								<li><a href="#">Returns/Exchange</a></li>
 								<li><a href="#">Gift Voucher</a></li>
-								<li><a href="{{ route('wishlist') }}">Wishlist</a></li>
 								<li><a href="#">Special</a></li>
 								<li><a href="#">Customer Services</a></li>
 								<li><a href="#">Site maps</a></li>
@@ -345,10 +351,10 @@
 					<div class="col footer-col">
 						<h4>Contact Information</h4>
 						<ul class="colorlib-footer-links">
-							<li>291 South 21th Street, <br> Suite 721 New York NY 10016</li>
+							<li>A-5001, Ascon Plaza, Adajan <br> Surat,Gujarat - 395009, India</li>
 							<li><a href="tel://1234567920">+ 1235 2355 98</a></li>
-							<li><a href="mailto:info@yoursite.com">info@yoursite.com</a></li>
-							<li><a href="#">yoursite.com</a></li>
+							<li><a href="mailto:info@yoursite.com">info@fableadtechnolabs.com</a></li>
+							<li><a href="#">fableadtechnolabs.com</a></li>
 						</ul>
 					</div>
 				</div>
@@ -436,7 +442,50 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
         })();
     </script>
 
+	<script>
+		window.AppDialog = {
+			confirm({ title = 'Confirm', message = '', onConfirm = () => {} }) {
+				const box = document.getElementById('appDialog');
+				const t = document.getElementById('appDialogTitle');
+				const m = document.getElementById('appDialogMessage');
+				const ok = document.getElementById('appDialogOk');
+				const cancel = document.getElementById('appDialogCancel');
+
+				t.textContent = title;
+				m.textContent = message;
+				box.classList.remove('d-none');
+
+				const close = () => box.classList.add('d-none');
+				const okHandler = () => { close(); onConfirm(); cleanup(); };
+				const cancelHandler = () => { close(); cleanup(); };
+
+				function cleanup() {
+					ok.removeEventListener('click', okHandler);
+					cancel.removeEventListener('click', cancelHandler);
+				}
+
+				ok.addEventListener('click', okHandler);
+				cancel.addEventListener('click', cancelHandler);
+			},
+
+			alert({ title = 'Notice', message = '' }) {
+				this.confirm({ title, message, onConfirm: () => {} });
+			}
+		};
+	</script>
+
+
 	@stack('scripts')
+	<div id="appDialog" class="app-dialog d-none">
+		<div class="app-dialog-card">
+			<h4 id="appDialogTitle">Please confirm</h4>
+			<p id="appDialogMessage"></p>
+			<div class="app-dialog-actions">
+				<button type="button" id="appDialogOk" class="btn btn-primary">Confirm</button>
+				<button type="button" id="appDialogCancel" class="btn btn-light">Cancel</button>
+			</div>
+		</div>
+	</div>
 
 	</body>
 

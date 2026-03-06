@@ -34,13 +34,13 @@ class PaymentStatusController extends Controller
             $payment->amount = $order->amount;
         }
 
-        $onlineMethods = ['stripe', 'razorpay_upi'];
+        $onlineMethods = ['stripe'];
         $isOnline = in_array(strtolower((string) $order->payment_method), $onlineMethods, true);
         $orderStatusRaw = strtolower(str_replace(' ', '_', (string) ($order->order_status ?? 'order_placed')));
         $isDelivered = $orderStatusRaw === 'delivered';
         $currentPaymentStatus = strtolower((string) ($payment->payment_status ?? 'pending'));
 
-        if (!$isStripe && strtolower((string) $order->payment_method) === 'cod' && $request->payment_status === 'paid' && !$isDelivered) {
+        if (!$isOnline && strtolower((string) $order->payment_method) === 'cod' && $request->payment_status === 'paid' && !$isDelivered) {
             return redirect()->route('admin.payment-status.index')
                 ->with('error', 'Products has not delivered yet.');
         }
@@ -55,7 +55,7 @@ class PaymentStatusController extends Controller
         $payment->save();
 
         // COD delivered-payment reminder should disappear once payment is marked as paid.
-        if (!$isStripe && strtolower((string) $order->payment_method) === 'cod' && $payment->payment_status === 'paid') {
+        if (!$isOnline && strtolower((string) $order->payment_method) === 'cod' && $payment->payment_status === 'paid') {
             AdminUser::query()->each(function (AdminUser $admin) use ($order) {
                 $relatedUnread = $admin->unreadNotifications
                     ->filter(function (DatabaseNotification $notification) use ($order) {

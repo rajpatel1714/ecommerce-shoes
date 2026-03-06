@@ -52,7 +52,9 @@
                                 <td>{{ $loop->iteration + ($products->firstItem() - 1) }}</td>
                                 <td>
                                     @php
-                                        $primaryImage = $product->image ?? ($product->images->where('is_primary', true)->first()->image_path ?? null);
+                                        $primaryImage = $product->images->where('is_primary', true)->first()->image_path
+                                            ?? $product->images->first()->image_path
+                                            ?? $product->image;
                                     @endphp
                                     <img src="{{ $primaryImage ? asset($primaryImage) : 'https://via.placeholder.com/50' }}" 
                                          alt="{{ $product->name }}" 

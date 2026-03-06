@@ -40,15 +40,15 @@ class CartController extends Controller
         if ($quantity < 1) {
             $quantity = 1;
         }
-        if ($quantity > 10) {
-            $quantity = 10;
-        }
 
         $variant = ProductVariant::with('product.images')
             ->where('product_id', $request->product_id)
             ->where('size', $request->size)
             ->first();
         if (!$variant) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Selected size is not available for this product.'], 422);
+            }
             return back()->with('error', 'Selected size is not available for this product.');
         }
 
@@ -56,16 +56,22 @@ class CartController extends Controller
         $id = $variant->id;
 
         $available = (int) $variant->stock_quantity;
-        if ($available < 1) {
-            return back()->with('error', "Stock not available for size {$variant->size}.");
-        }
+            if ($available < 1) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => "Stock not available for size {$variant->size}."], 422);
+                }
+                return back()->with('error', "Stock not available for size {$variant->size}.");
+            }
 
         $existingQty = isset($cart[$id]) ? (int) $cart[$id]['quantity'] : 0;
         $newQty = $existingQty + $quantity;
 
-        if ($newQty > $available) {
-            return back()->with('error', "Stock not available, only {$available} available for size {$variant->size}.");
-        }
+            if ($newQty > $available) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => "Stock not available, only {$available} available for size {$variant->size}."], 422);
+                }
+                return back()->with('error', "Stock not available, only {$available} available for size {$variant->size}.");
+            }
 
         $basePrice = $variant->product->discounted_price ?? $variant->product->base_price;
         $price = $basePrice + $variant->additional_price;
@@ -90,6 +96,14 @@ class CartController extends Controller
         }
 
         $this->saveCart($cart);
+        if ($request->expectsJson()) {
+            $metrics = $this->cartMetrics($cart);
+            return response()->json([
+                'message' => 'Product added to cart successfully!',
+                'cart_count' => $metrics['count'],
+                'subtotal' => $metrics['subtotal'],
+            ]);
+        }
         return redirect()->route('cart.index')->with('success', 'Product added to cart successfully!');
     }
 
@@ -97,7 +111,7 @@ class CartController extends Controller
     {
         $request->validate([
             'id' => 'required|integer',
-            'quantity' => 'required|integer|min:1|max:10',
+            'quantity' => 'required|integer|min:1',
         ]);
 
         $cart = $this->getCart();
@@ -116,14 +130,22 @@ class CartController extends Controller
         $available = (int) $variant->stock_quantity;
         if ($qty > $available) {
             return response()->json([
-                'message' => "Stock not available, only {$available} available for size {$variant->size}."
+                'message' => "Stock not available, only {$available} available for size {$variant->size}.",
+                'available' => $available,
+                'current_qty' => (int) $cart[$id]['quantity'],
             ], 422);
         }
 
         $cart[$id]['quantity'] = $qty;
         $this->saveCart($cart);
+        $metrics = $this->cartMetrics($cart);
 
-        return response()->json(['message' => 'Cart updated successfully']);
+        return response()->json([
+            'message' => 'Cart updated successfully',
+            'item_total' => ((float) $cart[$id]['price']) * $qty,
+            'subtotal' => $metrics['subtotal'],
+            'cart_count' => $metrics['count'],
+        ]);
     }
 
     public function remove(Request $request)
@@ -133,6 +155,14 @@ class CartController extends Controller
             if(isset($cart[$request->id])) {
                 unset($cart[$request->id]);
                 $this->saveCart($cart);
+            }
+            $metrics = $this->cartMetrics($cart);
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Product removed successfully',
+                    'subtotal' => $metrics['subtotal'],
+                    'cart_count' => $metrics['count'],
+                ]);
             }
             session()->flash('success', 'Product removed successfully');
         }
@@ -154,5 +184,19 @@ class CartController extends Controller
             return;
         }
         session()->put('cart', $cart);
+    }
+
+    private function cartMetrics(array $cart): array
+    {
+        $subtotal = array_reduce($cart, function ($carry, $item) {
+            $price = (float) ($item['price'] ?? 0);
+            $qty = (int) ($item['quantity'] ?? 0);
+            return $carry + ($price * $qty);
+        }, 0.0);
+
+        return [
+            'subtotal' => $subtotal,
+            'count' => count($cart),
+        ];
     }
 }

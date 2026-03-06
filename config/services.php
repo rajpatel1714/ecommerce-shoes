@@ -2,18 +2,6 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
@@ -25,12 +13,6 @@ return [
         'secret' => env('STRIPE_SECRET'),
         'currency' => env('STRIPE_CURRENCY', 'inr'),
         'exchange_rate' => env('STRIPE_EXCHANGE_RATE', 1),
-    ],
-
-    'razorpay' => [
-        'key' => env('RAZORPAY_KEY'),
-        'secret' => env('RAZORPAY_SECRET'),
-        'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 
     'google_maps' => [
@@ -62,13 +44,6 @@ return [
         'sid' => env('TWILIO_SID'),
         'token' => env("TWILIO_AUTH_TOKEN"),
         'from' => env('TWILIO_FROM'),
-    ],
-
-    'bank_transfer' => [
-        'account_name' => env('BANK_ACCOUNT_NAME', 'Footwear Studio'),
-        'account_number' => env('BANK_ACCOUNT_NUMBER', 'XXXXXXXXXXXX'),
-        'ifsc' => env('BANK_IFSC', 'XXXX0000000'),
-        'bank_name' => env('BANK_NAME', 'Your Bank Name'),
     ],
 
 ];

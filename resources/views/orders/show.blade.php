@@ -306,7 +306,7 @@
                             <form action="{{ route('orders.cancel', $order) }}" method="POST" class="mt-2">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="btn btn-danger track-cancel-btn" onclick="return confirm('Are you sure you want to cancel this order?');">
+                                <button type="submit" class="btn btn-danger track-cancel-btn" onclick="event.preventDefault(); openCancelOrderModal(this.form);">
                                     Cancel Order
                                 </button>
                             </form>

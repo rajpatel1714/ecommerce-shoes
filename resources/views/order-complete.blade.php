@@ -97,7 +97,7 @@
                         <div class="oc-check">
                             <i class="icon-check"></i>
                         </div>
-                        @php 
+                        @php
                             $order = $order ?? null;
                             $orderLabel = $order->order_no ?? ('#' . ($order->id ?? ''));
                         @endphp

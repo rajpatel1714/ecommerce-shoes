@@ -18,16 +18,16 @@
                 <h3>Contact Information</h3>
                 <div class="row contact-info-wrap">
                     <div class="col-md-3">
-                        <p><span><i class="icon-location"></i></span> 198 West 21th Street, <br> Suite 721 New York NY 10016</p>
+                        <p><span><i class="icon-location"></i></span> A-5001, Ascon Plaza, Adajan, Surat, Gujarat - 395009, India</p>
                     </div>
                     <div class="col-md-3">
                         <p><span><i class="icon-phone3"></i></span> <a href="tel://1234567920">+ 1235 2355 98</a></p>
                     </div>
                     <div class="col-md-3">
-                        <p><span><i class="icon-paperplane"></i></span> <a href="mailto:info@yoursite.com">info@yoursite.com</a></p>
+                        <p><span><i class="icon-paperplane"></i></span> <a href="mailto:info@yoursite.com">info@fableadtechnolabs.com</a></p>
                     </div>
                     <div class="col-md-3">
-                        <p><span><i class="icon-globe"></i></span> <a href="#">yoursite.com</a></p>
+                        <p><span><i class="icon-globe"></i></span> <a href="#">fableadtechnolabs.com</a></p>
                     </div>
                 </div>
             </div>
@@ -82,7 +82,18 @@
                 </div>
             </div>
             <div class="col-md-6">
-                <div id="map" class="colorlib-map"></div>		
+                @if(config('services.google_maps.key'))
+                    <div id="map" class="colorlib-map"></div>
+                @else
+                    <iframe
+                        class="colorlib-map"
+                        style="border:0; width:100%; min-height:420px;"
+                        loading="lazy"
+                        allowfullscreen
+                        referrerpolicy="no-referrer-when-downgrade"
+                        src="https://www.google.com/maps?q=A-5001%2C+Ascon+Plaza%2C+Adajan%2C+Surat%2C+Gujarat+395009%2C+India&output=embed">
+                    </iframe>
+                @endif
             </div>
         </div>
     </div>
@@ -90,8 +101,8 @@
 @endsection
 
 @push('scripts')
-@if(config('services.google_maps.key'))
-<script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&sensor=false"></script>
-<script src="{{ asset('js/google_map.js') }}"></script>
-@endif
+    @if(config('services.google_maps.key'))
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&sensor=false"></script>
+        <script src="{{ asset('js/google_map.js') }}"></script>
+    @endif
 @endpush

@@ -138,7 +138,6 @@ class AdminController extends Controller
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'size' => $size,
-                    'color' => '',
                     'sku' => $skuBase . '-' . $variantIndex,
                     'additional_price' => 0,
                     'stock_quantity' => $stockQuantity,
@@ -235,7 +234,6 @@ class AdminController extends Controller
                 ProductVariant::create([
                     'product_id' => $product->id,
                     'size' => $size,
-                    'color' => '',
                     'sku' => $skuBase . '-' . $variantIndex,
                     'additional_price' => 0,
                     'stock_quantity' => $stockQuantity,
@@ -258,28 +256,48 @@ class AdminController extends Controller
     {
         ProductImage::where('product_id', $image->product_id)->update(['is_primary' => false]);
         $image->update(['is_primary' => true]);
+
+        Product::where('id', $image->product_id)->update([
+            'image' => $image->image_path,
+        ]);
+
         return back()->with('success', 'Primary image updated.');
     }
 
     public function productImageDestroy(ProductImage $image)
     {
         $productId = $image->product_id;
+
+        if ($image->is_primary) {
+            return back()->with('error', 'Primary image cannot be deleted. Set another image as primary first.');
+        }
+
+        $remainingCount = ProductImage::where('product_id', $productId)->count();
+        if ($remainingCount <= 1) {
+            return back()->with('error', 'At least one product image is required.');
+        }
         
         // Delete file from public folder
         if (file_exists(public_path($image->image_path))) {
             unlink(public_path($image->image_path));
         }
 
-        $isPrimary = $image->is_primary;
         $image->delete();
 
-        // If we deleted the primary image, set another one as primary
-        if ($isPrimary) {
-            $nextImage = ProductImage::where('product_id', $productId)->first();
-            if ($nextImage) {
-                $nextImage->update(['is_primary' => true]);
+        $primaryImage = ProductImage::where('product_id', $productId)
+            ->where('is_primary', true)
+            ->first();
+
+        if (!$primaryImage) {
+            $primaryImage = ProductImage::where('product_id', $productId)->first();
+            if ($primaryImage) {
+                $primaryImage->update(['is_primary' => true]);
             }
         }
+
+        Product::where('id', $productId)->update([
+            'image' => $primaryImage?->image_path,
+        ]);
 
         return back()->with('success', 'Image deleted successfully.');
     }

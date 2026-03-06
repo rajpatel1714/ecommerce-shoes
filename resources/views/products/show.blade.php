@@ -1,7 +1,20 @@
 @php
     $displayImages = collect();
     if ($product->images->count() > 0) {
-        $displayImages = $product->images->pluck('image_path');
+        $primary = $product->images->firstWhere('is_primary', true);
+        $orderedImages = collect();
+
+        if ($primary) {
+            $orderedImages->push($primary->image_path);
+        }
+
+        foreach ($product->images as $img) {
+            if (!$primary || $img->id !== $primary->id) {
+                $orderedImages->push($img->image_path);
+            }
+        }
+
+        $displayImages = $orderedImages->filter()->values();
     } elseif ($product->image) {
         $displayImages = collect([$product->image]);
     } else {
@@ -33,19 +46,37 @@
 </div>
 
 <div class="colorlib-product">
+    <div id="product-toast" class="product-toast d-none" role="status" aria-live="polite"></div>
     <div class="container">
         <div class="row row-pb-lg product-detail-wrap">
             <div class="col-sm-8">
-                <div class="{{ $totalImages > 1 ? 'owl-carousel product-carousel' : 'single-product-image' }}">
-                @foreach($displayImages as $imagePath)
-                    <div class="item">
-                        <div class="product-entry border">
-                            <a href="#" class="prod-img">
-                                <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $product->name }}">
-                            </a>
-                        </div>
+                <div class="product-gallery" id="product-gallery">
+                    <div class="product-gallery-track" id="product-gallery-track">
+                        @foreach($displayImages as $imagePath)
+                            <div class="product-gallery-slide">
+                                <div class="product-entry border">
+                                    <a href="javascript:void(0)" class="prod-img">
+                                        <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $product->name }}">
+                                    </a>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
-                @endforeach
+
+                    @if($totalImages > 1)
+                        <button type="button" class="gallery-nav gallery-nav-prev" id="gallery-prev" aria-label="Previous image">
+                            &#10094;
+                        </button>
+                        <button type="button" class="gallery-nav gallery-nav-next" id="gallery-next" aria-label="Next image">
+                            &#10095;
+                        </button>
+
+                        <div class="gallery-dots" id="gallery-dots">
+                            @foreach($displayImages as $imagePath)
+                                <button type="button" class="gallery-dot {{ $loop->first ? 'is-active' : '' }}" data-index="{{ $loop->index }}" aria-label="Go to image {{ $loop->iteration }}"></button>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
             </div>
@@ -209,9 +240,117 @@
                 } else {
                     $('#size-error').addClass('d-none');
                 }
+                return;
             }
+
+            e.preventDefault();
+            $('#size-error').addClass('d-none');
+
+            const form = $(this);
+            const submitBtn = form.find('.btn-addtocart');
+            submitBtn.prop('disabled', true);
+
+            fetch(form.attr('action'), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    product_id: form.find('input[name="product_id"]').val(),
+                    size: form.find('input[name="size"]').val(),
+                    quantity: form.find('input[name="quantity"]').val()
+                })
+            })
+            .then(async (response) => {
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || 'Unable to add product.');
+
+                const badge = document.querySelector('a[title="Cart"] .neo-badge');
+                if (badge && typeof data.cart_count !== 'undefined') {
+                    badge.textContent = data.cart_count;
+                }
+
+                showProductToast(data.message || 'Product added to cart successfully!', false);
+            })
+            .catch((err) => {
+                showProductToast(err.message || 'Unable to add product.', true);
+            })
+            .finally(() => {
+                submitBtn.prop('disabled', false);
+            });
         });
     });
+
+    let productToastTimer = null;
+    function showProductToast(message, isError) {
+        const toast = document.getElementById('product-toast');
+        if (!toast) return;
+
+        toast.textContent = message;
+        toast.classList.remove('d-none', 'toast-success', 'toast-error');
+        toast.classList.add(isError ? 'toast-error' : 'toast-success');
+
+        clearTimeout(productToastTimer);
+        productToastTimer = setTimeout(() => {
+            toast.classList.add('d-none');
+        }, 2200);
+    }
+
+    function initProductGallery() {
+        const gallery = document.getElementById('product-gallery');
+        const track = document.getElementById('product-gallery-track');
+        if (!gallery || !track) return;
+
+        const slides = Array.from(track.querySelectorAll('.product-gallery-slide'));
+        if (slides.length <= 1) return;
+
+        const prevBtn = document.getElementById('gallery-prev');
+        const nextBtn = document.getElementById('gallery-next');
+        const dots = Array.from(document.querySelectorAll('.gallery-dot'));
+        let currentIndex = 0;
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        const render = () => {
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            dots.forEach((dot, idx) => {
+                dot.classList.toggle('is-active', idx === currentIndex);
+            });
+        };
+
+        const goTo = (index) => {
+            currentIndex = (index + slides.length) % slides.length;
+            render();
+        };
+
+        prevBtn?.addEventListener('click', () => goTo(currentIndex - 1));
+        nextBtn?.addEventListener('click', () => goTo(currentIndex + 1));
+
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                goTo(parseInt(dot.dataset.index || '0', 10));
+            });
+        });
+
+        track.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].clientX;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].clientX;
+            const delta = touchStartX - touchEndX;
+            if (Math.abs(delta) < 45) return;
+            if (delta > 0) {
+                goTo(currentIndex + 1);
+            } else {
+                goTo(currentIndex - 1);
+            }
+        }, { passive: true });
+    }
+
+    document.addEventListener('DOMContentLoaded', initProductGallery);
 </script>
 <style>
     .stock-alert {
@@ -225,6 +364,84 @@
         color: #fff;
         background: #dc2626;
         border: 2px solid #991b1b;
+    }
+    .product-gallery {
+        position: relative;
+        overflow: hidden;
+        border-radius: 14px;
+    }
+    .product-gallery-track {
+        display: flex;
+        transition: transform .32s ease;
+        will-change: transform;
+    }
+    .product-gallery-slide {
+        min-width: 100%;
+    }
+    .product-gallery-slide .product-entry {
+        height: auto !important;
+        min-height: 0 !important;
+        margin-bottom: 0;
+        padding: 0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .product-gallery-slide .prod-img {
+        display: block;
+        height: auto !important;
+        background: transparent !important;
+    }
+    .product-gallery-slide img {
+        width: 100%;
+        height: 620px;
+        object-fit: cover;
+        display: block;
+    }
+    .gallery-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        background: rgba(255, 255, 255, 0.92);
+        color: #0f172a;
+        font-size: 22px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        cursor: pointer;
+    }
+    .gallery-nav-prev {
+        left: 14px;
+    }
+    .gallery-nav-next {
+        right: 14px;
+    }
+    .gallery-dots {
+        position: absolute;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        display: inline-flex;
+        gap: 8px;
+        z-index: 2;
+    }
+    .gallery-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.65);
+        cursor: pointer;
+        padding: 0;
+    }
+    .gallery-dot.is-active {
+        background: #ffffff;
+        width: 24px;
     }
     .single-product-image img {
         width: 100%;
@@ -288,6 +505,37 @@
     .rating-row .rate {
         color: #475569;
         font-size: 0.9rem;
+    }
+    .product-toast {
+        position: fixed;
+        top: 88px;
+        right: 20px;
+        z-index: 2200;
+        min-width: 280px;
+        max-width: 360px;
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24);
+        animation: toastIn .2s ease;
+    }
+    .product-toast.toast-success {
+        background: #16a34a;
+    }
+    .product-toast.toast-error {
+        background: #dc2626;
+    }
+    @keyframes toastIn {
+        from {
+            transform: translateY(-8px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
     }
 </style>
 @endpush
